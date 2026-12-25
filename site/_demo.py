@@ -46,6 +46,7 @@ ICONS = {
     'refresh': '<g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19.4 12a7.4 7.4 0 1 1-2.2-5.3"/><path d="M18 3.2v4.2h-4.2"/></g>',
     'flame': '<path fill="currentColor" d="M12.6 2.6c.4 3-1.6 4.6-3.2 6.6-1.4 1.7-2.6 3.6-2.6 6.1A5.2 5.2 0 0 0 12 20.6a5.2 5.2 0 0 0 5.2-5.3c0-2.2-1-3.6-2-4.8-.2 1.3-.9 2.3-1.9 2.6.6-3.6-.2-7.6-.7-10.5z"/>',
     'crown': '<path fill="currentColor" d="M3.2 7.6l4.6 3.6L12 4.6l4.2 6.6 4.6-3.6-1.8 10.2c-.1.6-.6 1-1.2 1H6.2c-.6 0-1.1-.4-1.2-1z"/>',
+    'rosette': '<path fill="currentColor" fill-rule="evenodd" d="M12 2.4a6.8 6.8 0 1 1 0 13.6 6.8 6.8 0 0 1 0-13.6zm0 3.2a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2zM7.4 16.4a8.6 8.6 0 0 0 9.2 0l1.2 4.6c.1.5-.4.9-.8.7L12 19.4l-5 2.3c-.4.2-.9-.2-.8-.7z"/>',
     'updown': '<path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M8 9.5l4-4 4 4M8 14.5l4 4 4-4"/>',
 }
 
@@ -78,7 +79,7 @@ TIMER_PANE = f'''
                     {ring('ring', 128, 6)}
                     <p class="dial-read"><span class="dial-time" data-time>0:20</span><span class="dial-cap">Focus</span></p>
                   </div>
-                  <span class="pet pet-corner" data-pet="dial" data-look="plain" title="Mochi naps until the timer runs"></span>
+                  <span class="pet pet-corner" data-pet="dial" data-look="cozy" title="Mochi naps until the timer runs"></span>
                 </div>
                 <div class="timer-side">
                   <div class="n-card method">
@@ -190,7 +191,7 @@ TODAY_PANE = f'''
 # preview. Owned items also wear for real, in the notch and on the Timer.
 BALANCE = 210
 WARDROBE = [  # (look, name, cost or None if owned)
-    ('hoodie', 'Cozy Hoodie', None),
+    ('cozy', 'Hoodie and Beanie', None),
     ('scholar', 'Scholar Set', None),
     ('flame', 'Flame Headband', None),
     ('wizard', 'Wizard Hat', 270),
@@ -201,6 +202,16 @@ LIMITED = [  # (look, name, how to earn it, done, goal, unit)
     ('cap', 'Backwards Cap', 'Finish a focus round in the Timer', 0, 1, 'round'),
     ('laurel', 'Golden Laurel', 'Study 7 days in a row', 4, 7, 'days'),
     ('medal', 'Team Medal', 'Study 50 hours in all', 31, 50, 'h'),
+]
+# Goals, as the app's third Closet section has it: the Study Level, which
+# grows with total focus hours (level 3 from 23 hours, 4 from 37), and badges
+# with four tiers each. The numbers agree with the rest of the demo.
+LEVEL = {'level': 3, 'rank': 'Spark', 'hours': 31, 'from': 23, 'to': 37}
+GOALS = [  # (badge in badges.png, name, tier, progress to the next tier)
+    ('Focus time', 'Bronze', '31/50 h'),
+    ('Flashcards', 'Silver', '3.1k/10k'),
+    ('Tasks', 'Bronze', '22/50'),
+    ('Party', 'Bronze', '3/5'),
 ]
 
 
@@ -239,13 +250,18 @@ def limited_tile(look, name, how, done, goal, unit):
     return tile(look, name, how, owned, icon('sparkles', 'ico tile-spark') + status, 'tile tile-limited')
 
 
+def goal_badge(index, name, tier, progress):
+    return (f'<li class="goal" title="{name}: {tier} earned, {progress} to the next tier"><span class="badge badge-{index}"></span>'
+            f'<span class="goal-name">{name}</span><span class="goal-to">{progress}</span></li>')
+
+
 NEXT = min((item for item in WARDROBE if item[2]), key=lambda item: item[2])
 EARNED = sum(done >= goal for *_, done, goal, _ in LIMITED)
 
 CLOSET_PANE = f'''
               <div class="pane pane-closet" data-pane="closet">
                 <div class="n-card closet-pet">
-                  <span class="pet pet-big" data-pet="closet" data-look="plain"></span>
+                  <span class="pet pet-big" data-pet="closet" data-look="cozy"></span>
                   <p class="pet-name">Mochi</p>
                   <p class="pet-sub" data-pet-sub>British Shorthair</p>
                 </div>
@@ -254,6 +270,7 @@ CLOSET_PANE = f'''
                     <div class="sec-bar" role="radiogroup" aria-label="Closet sections">
                       <label class="sec" title="Outfits and accessories to unlock with study points"><input type="radio" name="closet-sec" value="wardrobe" checked>{icon('shirt')}<span>Wardrobe</span></label>
                       <label class="sec" title="Limited edition items, earned by studying, never sold"><input type="radio" name="closet-sec" value="limited">{icon('sparkles')}<span>Limited</span></label>
+                      <label class="sec" title="Your Study Level and badges, from Bronze to Starlight"><input type="radio" name="closet-sec" value="goals">{icon('rosette')}<span>Goals</span></label>
                     </div>
                     <p class="chip" title="Points: 1 for every focused minute, plus a bonus for finishing a session">{icon('star')}<span data-balance>{BALANCE}</span><span class="chip-unit">pts</span></p>
                   </div>
@@ -264,6 +281,10 @@ CLOSET_PANE = f'''
                   <div class="sec-pane sec-limited">
                     <div class="tiles tiles-limited" aria-label="Limited" role="group">{''.join(limited_tile(*item) for item in LIMITED)}</div>
                     <p class="closet-foot" data-foot="limited"><span>Earned by studying, never sold</span><b class="foot-dim" data-earned>{EARNED} of {len(LIMITED)} earned</b></p>
+                  </div>
+                  <div class="sec-pane sec-goals">
+                    <p class="level" title="Study Level grows with your focus hours and never goes down"><b>Level {LEVEL['level']}</b><span class="level-rank">{LEVEL['rank']}</span><svg class="level-bar" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true"><line x1="2" y1="2" x2="98" y2="2"/><line class="bar-fill" x1="2" y1="2" x2="{2 + 96 * (LEVEL['hours'] - LEVEL['from']) / (LEVEL['to'] - LEVEL['from']):.0f}" y2="2"/></svg><span class="level-to">{LEVEL['to'] - LEVEL['hours']}h to level {LEVEL['level'] + 1}</span></p>
+                    <ul class="goals" aria-label="Badges">{''.join(goal_badge(i, *g) for i, g in enumerate(GOALS))}</ul>
                   </div>
                 </div>
               </div>'''
@@ -329,11 +350,13 @@ MUSIC_PANE = f'''
 # status on the stage, status in the friends list, tone): the tone colors
 # the status dot.
 PARTY = [
-    ('me', 'plain', 'You', 'Ready', '', 'idle'),
+    ('me', 'cozy', 'You', 'Ready', '', 'idle'),
     ('maya', 'maya', 'Maya', '19m left', 'Studying · 19m', 'study'),
     ('priya', 'priya', 'Priya', 'Break', 'Break · 4m', 'break'),
     ('leo', 'leo', 'Leo', 'Ready', 'Studying · 41m', 'study'),
 ]
+# Friends' Study Levels and name colors, as the app's PartyDemo gives them.
+FRIEND_LEVELS = {'maya': 37, 'priya': 64, 'leo': 3}
 PARTY_CODE = 'Q4RT8M'
 FRIEND_CODE = 'K7QW-2MZD'
 
@@ -350,7 +373,7 @@ def friend(slot, look, name, _staged, status, tone):
     action = (f'<button type="button" class="pill-btn" data-action="invite" title="Invite Leo to your party" disabled>Invite</button>'
               if slot == 'leo' else f'<span class="friend-in" title="In your party">{icon("party")}</span>')
     return (f'<li class="friend" data-friend="{slot}"><span class="pet" data-pet="friend-{slot}" data-look="{look}"></span>'
-            f'<span class="friend-text"><span class="friend-name">{name}</span>'
+            f'<span class="friend-text"><span class="friend-name" data-name-color="{slot}">{name}<span class="friend-lv" title="Study Level {FRIEND_LEVELS[slot]}">Lv {FRIEND_LEVELS[slot]}</span></span>'
             f'<span class="member-status" data-tone="{tone}" data-status-of="{slot}">{status}</span></span>{action}</li>')
 
 
@@ -532,11 +555,15 @@ DEMO = f'''
       <section class="demo" aria-labelledby="demo-title">
         <h2 id="demo-title" class="sr-only">Try Tabbi right here</h2>
         {SPRITE}
+        <div class="laptop">
         <div class="scene">
+          <div class="desk" aria-hidden="true"><div class="desk-lights"></div></div>
+          <p class="menubar" aria-hidden="true" data-windows-hidden><span><b>Finder</b><span>File</span><span>Edit</span></span><span>9:41 PM</span></p>
+          <div class="desk-pet" aria-hidden="true"><span class="pet" data-pet="desk" data-look="cozy"></span></div>
           <div class="notch" data-state="open">
             <button type="button" class="notch-face" aria-expanded="true" aria-controls="demo-panel" aria-label="Open Tabbi">
               <span class="wing wing-l">
-                <span class="pet" data-pet="notch" data-look="plain"></span>
+                <span class="pet" data-pet="notch" data-look="cozy"></span>
                 {ring('mini-ring', 20, 3)}
               </span>
               <span class="wing wing-r"><span class="mini-time" data-time>0:20</span><span class="eq" title="Playing"><span></span><span></span><span></span><span></span></span></span>
@@ -560,11 +587,12 @@ DEMO = f'''
              </div>
             </div>
           </div>
-          <p class="hint" aria-hidden="true"><svg viewBox="0 0 40 32" width="40" height="32"><path d="M36 28C24 28 12 22 7 6m0 0L3 13m4-7 6 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Psst... try it</p>
+          <p class="hint" aria-hidden="true"><svg viewBox="0 0 40 32" width="40" height="32"><path d="M36 28C24 28 12 22 7 6m0 0L3 13m4-7 6 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Psst... I live up here</p>
           <p class="burst" aria-hidden="true"><span class="burst-pts">+35 pts</span></p>
         </div>
-        <p class="try"><span class="try-cap">Try</span>{''.join(f'<label class="try-chip" for="demo-tab-{t}">{name}</label>' for t, name in TRY)}</p>
-        <p class="try-note">Every tab is optional. Keep the ones you love.</p>
+        <div class="laptop-base" aria-hidden="true"></div>
+        </div>
+        <p class="try"><span class="try-cap">Try a tab</span>{''.join(f'<label class="try-chip" for="demo-tab-{t}">{name}</label>' for t, name in TRY)}</p>
         <p class="sr-only" aria-live="polite" data-status></p>
       </section>
 '''

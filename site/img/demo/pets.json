@@ -1,17 +1,25 @@
 {
-  "frame" : 32,
-  "looks" : {
-    "cap" : {
-      "clips" : {
-        "blink" : {
-          "durations" : [
+  "frame": 32,
+  "looks": {
+    "plain": {
+      "clips": {
+        "idle": {
+          "durations": [
+            1100,
+            900
+          ],
+          "loops": true,
+          "row": 0
+        },
+        "blink": {
+          "durations": [
             140
           ],
-          "loops" : false,
-          "row" : 1
+          "loops": false,
+          "row": 1
         },
-        "celebrate" : {
-          "durations" : [
+        "celebrate": {
+          "durations": [
             80,
             80,
             160,
@@ -20,19 +28,11 @@
             300,
             400
           ],
-          "loops" : false,
-          "row" : 2
+          "loops": false,
+          "row": 2
         },
-        "idle" : {
-          "durations" : [
-            1100,
-            900
-          ],
-          "loops" : true,
-          "row" : 0
-        },
-        "typing" : {
-          "durations" : [
+        "typing": {
+          "durations": [
             120,
             100,
             120,
@@ -45,23 +45,31 @@
             700,
             500
           ],
-          "loops" : true,
-          "row" : 3
+          "loops": true,
+          "row": 3
         }
       },
-      "file" : "pet-cap.png"
+      "file": "pet-plain.png"
     },
-    "crown" : {
-      "clips" : {
-        "blink" : {
-          "durations" : [
+    "cozy": {
+      "clips": {
+        "idle": {
+          "durations": [
+            1100,
+            900
+          ],
+          "loops": true,
+          "row": 0
+        },
+        "blink": {
+          "durations": [
             140
           ],
-          "loops" : false,
-          "row" : 1
+          "loops": false,
+          "row": 1
         },
-        "celebrate" : {
-          "durations" : [
+        "celebrate": {
+          "durations": [
             80,
             80,
             160,
@@ -70,19 +78,11 @@
             300,
             400
           ],
-          "loops" : false,
-          "row" : 2
+          "loops": false,
+          "row": 2
         },
-        "idle" : {
-          "durations" : [
-            1100,
-            900
-          ],
-          "loops" : true,
-          "row" : 0
-        },
-        "typing" : {
-          "durations" : [
+        "typing": {
+          "durations": [
             120,
             100,
             120,
@@ -95,23 +95,31 @@
             700,
             500
           ],
-          "loops" : true,
-          "row" : 3
+          "loops": true,
+          "row": 3
         }
       },
-      "file" : "pet-crown.png"
+      "file": "pet-cozy.png"
     },
-    "dino" : {
-      "clips" : {
-        "blink" : {
-          "durations" : [
+    "crown": {
+      "clips": {
+        "idle": {
+          "durations": [
+            1100,
+            900
+          ],
+          "loops": true,
+          "row": 0
+        },
+        "blink": {
+          "durations": [
             140
           ],
-          "loops" : false,
-          "row" : 1
+          "loops": false,
+          "row": 1
         },
-        "celebrate" : {
-          "durations" : [
+        "celebrate": {
+          "durations": [
             80,
             80,
             160,
@@ -120,19 +128,11 @@
             300,
             400
           ],
-          "loops" : false,
-          "row" : 2
+          "loops": false,
+          "row": 2
         },
-        "idle" : {
-          "durations" : [
-            1100,
-            900
-          ],
-          "loops" : true,
-          "row" : 0
-        },
-        "typing" : {
-          "durations" : [
+        "typing": {
+          "durations": [
             120,
             100,
             120,
@@ -145,39 +145,166 @@
             700,
             500
           ],
-          "loops" : true,
-          "row" : 3
+          "loops": true,
+          "row": 3
         }
       },
-      "file" : "pet-dino.png"
+      "file": "pet-crown.png"
     },
-    "flame" : {
-      "clips" : {
-        "blink" : {
-          "durations" : [
+    "wizard": {
+      "clips": {
+        "idle": {
+          "durations": [
+            1100,
+            900
+          ],
+          "loops": true,
+          "row": 0
+        },
+        "blink": {
+          "durations": [
             140
           ],
-          "loops" : false,
-          "row" : 1
+          "loops": false,
+          "row": 1
         },
-        "celebrate" : {
-          "durations" : [
+        "celebrate": {
+          "durations": [
             80,
             80,
             160,
             80,
             100,
-            150,
-            150,
-            133,
-            133,
-            133
+            300,
+            400
           ],
-          "loops" : false,
-          "row" : 2
+          "loops": false,
+          "row": 2
         },
-        "idle" : {
-          "durations" : [
+        "typing": {
+          "durations": [
+            120,
+            100,
+            120,
+            100,
+            120,
+            100,
+            120,
+            100,
+            120,
+            700,
+            500
+          ],
+          "loops": true,
+          "row": 3
+        }
+      },
+      "file": "pet-wizard.png"
+    },
+    "scholar": {
+      "clips": {
+        "idle": {
+          "durations": [
+            1100,
+            900
+          ],
+          "loops": true,
+          "row": 0
+        },
+        "blink": {
+          "durations": [
+            140
+          ],
+          "loops": false,
+          "row": 1
+        },
+        "celebrate": {
+          "durations": [
+            80,
+            80,
+            160,
+            80,
+            100,
+            300,
+            400
+          ],
+          "loops": false,
+          "row": 2
+        },
+        "typing": {
+          "durations": [
+            120,
+            100,
+            120,
+            100,
+            120,
+            100,
+            120,
+            100,
+            120,
+            700,
+            500
+          ],
+          "loops": true,
+          "row": 3
+        }
+      },
+      "file": "pet-scholar.png"
+    },
+    "dino": {
+      "clips": {
+        "idle": {
+          "durations": [
+            1100,
+            900
+          ],
+          "loops": true,
+          "row": 0
+        },
+        "blink": {
+          "durations": [
+            140
+          ],
+          "loops": false,
+          "row": 1
+        },
+        "celebrate": {
+          "durations": [
+            80,
+            80,
+            160,
+            80,
+            100,
+            300,
+            400
+          ],
+          "loops": false,
+          "row": 2
+        },
+        "typing": {
+          "durations": [
+            120,
+            100,
+            120,
+            100,
+            120,
+            100,
+            120,
+            100,
+            120,
+            700,
+            500
+          ],
+          "loops": true,
+          "row": 3
+        }
+      },
+      "file": "pet-dino.png"
+    },
+    "flame": {
+      "clips": {
+        "idle": {
+          "durations": [
             157,
             157,
             157,
@@ -192,11 +319,34 @@
             150,
             150
           ],
-          "loops" : true,
-          "row" : 0
+          "loops": true,
+          "row": 0
         },
-        "typing" : {
-          "durations" : [
+        "blink": {
+          "durations": [
+            140
+          ],
+          "loops": false,
+          "row": 1
+        },
+        "celebrate": {
+          "durations": [
+            80,
+            80,
+            160,
+            80,
+            100,
+            150,
+            150,
+            133,
+            133,
+            133
+          ],
+          "loops": false,
+          "row": 2
+        },
+        "typing": {
+          "durations": [
             120,
             100,
             120,
@@ -214,23 +364,31 @@
             167,
             167
           ],
-          "loops" : true,
-          "row" : 3
+          "loops": true,
+          "row": 3
         }
       },
-      "file" : "pet-flame.png"
+      "file": "pet-flame.png"
     },
-    "hoodie" : {
-      "clips" : {
-        "blink" : {
-          "durations" : [
+    "laurel": {
+      "clips": {
+        "idle": {
+          "durations": [
+            1100,
+            900
+          ],
+          "loops": true,
+          "row": 0
+        },
+        "blink": {
+          "durations": [
             140
           ],
-          "loops" : false,
-          "row" : 1
+          "loops": false,
+          "row": 1
         },
-        "celebrate" : {
-          "durations" : [
+        "celebrate": {
+          "durations": [
             80,
             80,
             160,
@@ -239,19 +397,11 @@
             300,
             400
           ],
-          "loops" : false,
-          "row" : 2
+          "loops": false,
+          "row": 2
         },
-        "idle" : {
-          "durations" : [
-            1100,
-            900
-          ],
-          "loops" : true,
-          "row" : 0
-        },
-        "typing" : {
-          "durations" : [
+        "typing": {
+          "durations": [
             120,
             100,
             120,
@@ -264,23 +414,31 @@
             700,
             500
           ],
-          "loops" : true,
-          "row" : 3
+          "loops": true,
+          "row": 3
         }
       },
-      "file" : "pet-hoodie.png"
+      "file": "pet-laurel.png"
     },
-    "laurel" : {
-      "clips" : {
-        "blink" : {
-          "durations" : [
+    "cap": {
+      "clips": {
+        "idle": {
+          "durations": [
+            1100,
+            900
+          ],
+          "loops": true,
+          "row": 0
+        },
+        "blink": {
+          "durations": [
             140
           ],
-          "loops" : false,
-          "row" : 1
+          "loops": false,
+          "row": 1
         },
-        "celebrate" : {
-          "durations" : [
+        "celebrate": {
+          "durations": [
             80,
             80,
             160,
@@ -289,19 +447,11 @@
             300,
             400
           ],
-          "loops" : false,
-          "row" : 2
+          "loops": false,
+          "row": 2
         },
-        "idle" : {
-          "durations" : [
-            1100,
-            900
-          ],
-          "loops" : true,
-          "row" : 0
-        },
-        "typing" : {
-          "durations" : [
+        "typing": {
+          "durations": [
             120,
             100,
             120,
@@ -314,23 +464,31 @@
             700,
             500
           ],
-          "loops" : true,
-          "row" : 3
+          "loops": true,
+          "row": 3
         }
       },
-      "file" : "pet-laurel.png"
+      "file": "pet-cap.png"
     },
-    "leo" : {
-      "clips" : {
-        "blink" : {
-          "durations" : [
+    "medal": {
+      "clips": {
+        "idle": {
+          "durations": [
+            1100,
+            900
+          ],
+          "loops": true,
+          "row": 0
+        },
+        "blink": {
+          "durations": [
             140
           ],
-          "loops" : false,
-          "row" : 1
+          "loops": false,
+          "row": 1
         },
-        "celebrate" : {
-          "durations" : [
+        "celebrate": {
+          "durations": [
             80,
             80,
             160,
@@ -339,19 +497,11 @@
             300,
             400
           ],
-          "loops" : false,
-          "row" : 2
+          "loops": false,
+          "row": 2
         },
-        "idle" : {
-          "durations" : [
-            1100,
-            900
-          ],
-          "loops" : true,
-          "row" : 0
-        },
-        "typing" : {
-          "durations" : [
+        "typing": {
+          "durations": [
             120,
             100,
             120,
@@ -364,23 +514,31 @@
             700,
             500
           ],
-          "loops" : true,
-          "row" : 3
+          "loops": true,
+          "row": 3
         }
       },
-      "file" : "pet-leo.png"
+      "file": "pet-medal.png"
     },
-    "maya" : {
-      "clips" : {
-        "blink" : {
-          "durations" : [
+    "maya": {
+      "clips": {
+        "idle": {
+          "durations": [
+            1100,
+            900
+          ],
+          "loops": true,
+          "row": 0
+        },
+        "blink": {
+          "durations": [
             140
           ],
-          "loops" : false,
-          "row" : 1
+          "loops": false,
+          "row": 1
         },
-        "celebrate" : {
-          "durations" : [
+        "celebrate": {
+          "durations": [
             80,
             80,
             160,
@@ -389,19 +547,11 @@
             300,
             400
           ],
-          "loops" : false,
-          "row" : 2
+          "loops": false,
+          "row": 2
         },
-        "idle" : {
-          "durations" : [
-            1100,
-            900
-          ],
-          "loops" : true,
-          "row" : 0
-        },
-        "typing" : {
-          "durations" : [
+        "typing": {
+          "durations": [
             120,
             100,
             120,
@@ -414,23 +564,31 @@
             700,
             500
           ],
-          "loops" : true,
-          "row" : 3
+          "loops": true,
+          "row": 3
         }
       },
-      "file" : "pet-maya.png"
+      "file": "pet-maya.png"
     },
-    "medal" : {
-      "clips" : {
-        "blink" : {
-          "durations" : [
+    "priya": {
+      "clips": {
+        "idle": {
+          "durations": [
+            1100,
+            900
+          ],
+          "loops": true,
+          "row": 0
+        },
+        "blink": {
+          "durations": [
             140
           ],
-          "loops" : false,
-          "row" : 1
+          "loops": false,
+          "row": 1
         },
-        "celebrate" : {
-          "durations" : [
+        "celebrate": {
+          "durations": [
             80,
             80,
             160,
@@ -439,19 +597,11 @@
             300,
             400
           ],
-          "loops" : false,
-          "row" : 2
+          "loops": false,
+          "row": 2
         },
-        "idle" : {
-          "durations" : [
-            1100,
-            900
-          ],
-          "loops" : true,
-          "row" : 0
-        },
-        "typing" : {
-          "durations" : [
+        "typing": {
+          "durations": [
             120,
             100,
             120,
@@ -464,23 +614,31 @@
             700,
             500
           ],
-          "loops" : true,
-          "row" : 3
+          "loops": true,
+          "row": 3
         }
       },
-      "file" : "pet-medal.png"
+      "file": "pet-priya.png"
     },
-    "plain" : {
-      "clips" : {
-        "blink" : {
-          "durations" : [
+    "leo": {
+      "clips": {
+        "idle": {
+          "durations": [
+            1100,
+            900
+          ],
+          "loops": true,
+          "row": 0
+        },
+        "blink": {
+          "durations": [
             140
           ],
-          "loops" : false,
-          "row" : 1
+          "loops": false,
+          "row": 1
         },
-        "celebrate" : {
-          "durations" : [
+        "celebrate": {
+          "durations": [
             80,
             80,
             160,
@@ -489,19 +647,11 @@
             300,
             400
           ],
-          "loops" : false,
-          "row" : 2
+          "loops": false,
+          "row": 2
         },
-        "idle" : {
-          "durations" : [
-            1100,
-            900
-          ],
-          "loops" : true,
-          "row" : 0
-        },
-        "typing" : {
-          "durations" : [
+        "typing": {
+          "durations": [
             120,
             100,
             120,
@@ -514,162 +664,12 @@
             700,
             500
           ],
-          "loops" : true,
-          "row" : 3
+          "loops": true,
+          "row": 3
         }
       },
-      "file" : "pet-plain.png"
-    },
-    "priya" : {
-      "clips" : {
-        "blink" : {
-          "durations" : [
-            140
-          ],
-          "loops" : false,
-          "row" : 1
-        },
-        "celebrate" : {
-          "durations" : [
-            80,
-            80,
-            160,
-            80,
-            100,
-            300,
-            400
-          ],
-          "loops" : false,
-          "row" : 2
-        },
-        "idle" : {
-          "durations" : [
-            1100,
-            900
-          ],
-          "loops" : true,
-          "row" : 0
-        },
-        "typing" : {
-          "durations" : [
-            120,
-            100,
-            120,
-            100,
-            120,
-            100,
-            120,
-            100,
-            120,
-            700,
-            500
-          ],
-          "loops" : true,
-          "row" : 3
-        }
-      },
-      "file" : "pet-priya.png"
-    },
-    "scholar" : {
-      "clips" : {
-        "blink" : {
-          "durations" : [
-            140
-          ],
-          "loops" : false,
-          "row" : 1
-        },
-        "celebrate" : {
-          "durations" : [
-            80,
-            80,
-            160,
-            80,
-            100,
-            300,
-            400
-          ],
-          "loops" : false,
-          "row" : 2
-        },
-        "idle" : {
-          "durations" : [
-            1100,
-            900
-          ],
-          "loops" : true,
-          "row" : 0
-        },
-        "typing" : {
-          "durations" : [
-            120,
-            100,
-            120,
-            100,
-            120,
-            100,
-            120,
-            100,
-            120,
-            700,
-            500
-          ],
-          "loops" : true,
-          "row" : 3
-        }
-      },
-      "file" : "pet-scholar.png"
-    },
-    "wizard" : {
-      "clips" : {
-        "blink" : {
-          "durations" : [
-            140
-          ],
-          "loops" : false,
-          "row" : 1
-        },
-        "celebrate" : {
-          "durations" : [
-            80,
-            80,
-            160,
-            80,
-            100,
-            300,
-            400
-          ],
-          "loops" : false,
-          "row" : 2
-        },
-        "idle" : {
-          "durations" : [
-            1100,
-            900
-          ],
-          "loops" : true,
-          "row" : 0
-        },
-        "typing" : {
-          "durations" : [
-            120,
-            100,
-            120,
-            100,
-            120,
-            100,
-            120,
-            100,
-            120,
-            700,
-            500
-          ],
-          "loops" : true,
-          "row" : 3
-        }
-      },
-      "file" : "pet-wizard.png"
+      "file": "pet-leo.png"
     }
   },
-  "scale" : 1
+  "scale": 1
 }

@@ -6,3 +6,7 @@ import { downloadResponse } from '../_download.mjs';
 export function onRequestGet(context) {
   return downloadResponse(context.request);
 }
+
+// Link checkers and previews ask with HEAD first, which Pages would answer with
+// a 404 without this. The runtime drops the body.
+export const onRequestHead = onRequestGet;

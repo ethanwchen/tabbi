@@ -252,7 +252,7 @@ main.home .wrap { max-width: 1120px; }
 /* Feature cards: a pet from the app's sprites sits on top of each one,
    with a slight tilt each way that straightens up on hover. */
 .feature-row {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px;
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px;
   list-style: none; margin: 0; padding: 0;
 }
 main .feature-row li { margin: 0; }
@@ -266,6 +266,32 @@ main .feature-row li { margin: 0; }
   margin: 10px 0 6px; font-family: var(--head); font-weight: 600; font-size: 19px; line-height: 1.25; color: var(--ink);
 }
 .feature-card p { margin: 0; font-size: 15.5px; line-height: 1.45; color: var(--ink-2); text-wrap: pretty; }
+.feature-card { grid-column: span 2; }
+.feature-wide { grid-column: span 3; padding-top: 20px; }
+.feature-wide h3 { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; font-size: 22px; }
+.feature-badges { display: flex; gap: 6px; }
+/* A wooden shelf in the demo desk's own colors, at its 4 px pixel size,
+   with the pets or the crews' podium standing on it. */
+.feature-stage {
+  display: flex; align-items: flex-end; justify-content: center; height: 104px; overflow: hidden;
+  border-bottom: 4px solid #8A5F43; box-shadow: 0 4px 0 #5A3B2C;
+}
+/* Only whole pets: the ones that do not fit wrap out of sight. */
+[data-feature='outfits'] .feature-stage { box-sizing: content-box; flex-wrap: wrap; align-content: flex-start; height: 64px; padding-top: 36px; }
+.parade { flex: none; width: 64px; height: 64px; background: url('/img/demo/parade.png') no-repeat 0 0 / 448px 64px; image-rendering: pixelated; }
+.parade-1 { background-position-x: -64px; }
+.parade-2 { background-position-x: -128px; }
+.parade-3 { background-position-x: -192px; }
+.parade-4 { background-position-x: -256px; }
+.parade-5 { background-position-x: -320px; }
+.parade-6 { background-position-x: -384px; }
+.step { display: flex; justify-content: center; align-items: flex-start; width: 88px; background: linear-gradient(#B07D55 4px, #6E4833 4px); }
+.step-1 { height: 36px; }
+.step-2 { height: 24px; }
+.step-3 { height: 12px; }
+.crest { flex: none; width: 64px; height: 64px; margin-top: -64px; background: url('/img/demo/crests.png') no-repeat 0 0 / 192px 64px; image-rendering: pixelated; }
+.crest-2 { background-position-x: -64px; }
+.crest-3 { background-position-x: -128px; }
 /* The demo's 32 px sprite frames drawn at 2x, so each sprite pixel stays
    crisp. The frames carry headroom above the pet, hence the card's short top. */
 .feature-art { position: relative; display: flex; align-items: flex-end; height: 64px; }
@@ -453,7 +479,6 @@ footer.site nav a:hover { background: var(--chip); color: var(--on-ground); text
 
 /* --- responsive -------------------------------------------------------- */
 @media (max-width: 1000px) {
-  .feature-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 600px) {
@@ -474,7 +499,8 @@ footer.site nav a:hover { background: var(--chip); color: var(--on-ground); text
   /* The two buttons stack, about as wide as each other. */
   .cta.get { flex-direction: column; gap: 16px; }
   .cta.get .btn { width: auto; min-width: 250px; }
-  .feature-row { grid-template-columns: 1fr; gap: 16px; }
+  .feature-row { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .feature-card, .feature-wide { grid-column: auto; }
   .thanks { margin-top: 48px; }
   /* Cards nest inside the sheet, so their padding adds up twice: keep it
      tight to leave a readable line for the text inside. */

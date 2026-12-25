@@ -26,7 +26,8 @@ The only JavaScript in the browser is the home page's notch demo, one self-hoste
 - `favicon.ico` - the icon at 16, 32 and 48 px.
 - `press/` - the press kit files; the build zips them into `/press/tabbi-press-kit.zip`, linked from the About page.
 - `_social-card.html` - the source of the Open Graph and Twitter card (not part of the site).
-- `_pet_sprites.swift` and `_pet_sprites.sh` - export the interactive demo's pet sprites from the app's pet renderer (see Demo pet sprites).
+- `_pixel_art.mjs` - exports the pets, crew crests and badges from the app's own pixel art (see Pixel art).
+- `_desk_scene.py` - draws the study desk behind the notch demo (see Pixel art).
 - `test/downloads.test.mjs` - tests `_downloads.py` (it runs python3).
 - `functions/suggest.js` and `_suggest_prefill.mjs` - the Pages Function that fills the Suggest form's app facts; `test/` tests it.
 - `functions/add/[code].js`, `functions/join/[code].js`, `functions/crew/[code].js` and `_invite.mjs` - the Pages Functions that serve Party and Study Crews invite links (see Party invites); `test/` tests them.
@@ -36,8 +37,8 @@ The only JavaScript in the browser is the home page's notch demo, one self-hoste
 ## Mac App Store
 
 Tabbi comes to Macs two ways, and the site offers both wherever it offers the download: the [Mac App Store edition](https://apps.apple.com/app/tabbi-notch-timer-study-pet/id6821088964) (`APP_STORE` in `_partials.py`) and the direct download (`DOWNLOAD`).
-The home page shows Apple's badge first, then the big Direct download button, and one line on how they differ: the App Store edition is sandboxed and updated by the App Store, and the direct download adds Party and AI Usage and updates itself ([docs/appstore.md](../docs/appstore.md) has every difference).
-On Windows, `js/demo.js` hides the badge and that line (`data-windows-hidden`) and swaps in the Windows installer as before.
+The home page shows a Mac App Store button first, then the big Direct download button, and one line on how they differ: the App Store edition is sandboxed, updated by the App Store and has Party from version 1.0.4, and the direct download adds SoundCloud and command line AI tools and updates itself ([docs/appstore.md](../docs/appstore.md) has every difference).
+On Windows, `js/demo.js` hides that button and that line (`data-windows-hidden`) and swaps in the Windows installer as before.
 The Support page explains which to pick and how to switch, the footer links the App Store, and the About page's press kit names both.
 The App Store link has no storefront in its path, so Apple opens each visitor's own country's store.
 
@@ -174,13 +175,14 @@ Copy them again when the icon or those screenshots change; the About page shows 
 
 ## Notch demo
 
-Right below the hero, the home page has a cozy desktop with Tabbi's notch at the top that visitors can try before they download.
-Hovering or tapping the notch springs the panel open, and it closes when the pointer leaves, on Escape, or on a tap outside.
+Right below the hero, the home page has a laptop on a pixel study desk at night, with Tabbi's notch at the top of its screen that visitors can try before they download.
+The panel starts open and closes when the pointer leaves it, on Escape, or on a tap outside; hovering or tapping the notch springs it open again.
+Mochi sits on the desk, wears what the Closet's Mochi wears, types while the Timer runs and cheers with the notch.
 The Timer runs a 20 second focus round; when it ends the panel closes and Mochi cheers in the closed notch with confetti and "+35 pts".
 While the round runs, the closed notch shows its ring and time instead of the pet.
 Today has a checklist with the app's checkbox animation, an add field, arrows that step to yesterday (looking back only) and tomorrow, each day's calendar, and a focus card that mirrors the Timer and opens its tab.
 All its tasks and events are made up.
-The paw at the far right of the header opens the Closet, as in the app: Mochi large on the left, and a Wardrobe and a Limited section of tiles on the right.
+The paw at the far right of the header opens the Closet, as in the app: Mochi large on the left, and Wardrobe, Limited and Goals sections on the right (Goals has the Study Level and four badges).
 Hovering, focusing or tapping a tile tries the item on the big pet ("Trying on Wizard Hat"); clicking an owned item wears it in the notch and on the Timer too, and clicking it again takes it off.
 The Flame Headband is the animated item, and its tile flickers as well.
 A finished Timer round adds its points to the Closet's balance, which can unlock the Wizard Hat, and earns the limited Backwards Cap.
@@ -203,12 +205,12 @@ Limited progress bars are SVG lines rather than styled elements, since the CSP r
   It also puts `img/demo/pets.json`, Today's three days (`DAYS`) and Now Playing's songs (`TRACKS`) into the page as `<script type="application/json">` data blocks, since the CSP allows no fetch.
   New rows are cloned from `<template>` elements in the markup, so the script never builds markup from strings.
 - `demo.css` draws it, loaded only by the home page.
-  Inside the notch everything is in em, where 1em is 10 of the app's points, so the panel keeps the app's proportions (536 x 236 pt, 20 pt insets) at any scale: 12.5 px per em on wide screens, 11 on tablets and 10 on phones, where the panel spans the scene and the Timer, Party, AI Usage and Anki stack.
+  Inside the notch everything is in em, where 1em is 10 of the app's points, so the panel keeps the app's proportions (536 x 236 pt, 20 pt insets) at any scale: 12.5 px per em on wide screens, 10.5 on tablets and 10 on phones, where the panel spans the scene and the Timer, Party, AI Usage and Anki stack.
   Below 340 px of scene width the header drops the open tab's name (the lit tab says it) so six tabs and the paw fit.
   Colors are the app's Midnight theme and each tab's accent, the type is `ui-rounded` (SF Pro Rounded on Apple devices, Nunito elsewhere), and the open, close, hover, snappy and check springs are the app's `MotionTokens` sampled into CSS `linear()` easings.
   The checkbox follows the app's `CheckDraw`: one registered custom property (`--p`) rides the check spring from 0 to 1, and the ring, fill and check stroke are computed from it, so the fill pops past full size and settles.
   The page styles `main` lists as prose, so the demo's rows reset their margins and colors; check new class names against `styles.css` too.
-- `js/demo.js` closes the panel and makes it work: hover, tap, keyboard and Escape, the Timer, Today, Now Playing, Party, AI Usage, Anki, the Closet, and the pet's frames.
+- `js/demo.js` makes the panel work: hover, tap, keyboard and Escape, the Timer, Today, Now Playing, Party, AI Usage, Anki, the Closet, and the pet's frames.
   Like the app, the panel stays open while the add field has focus, and Escape there clears the draft before it closes the notch.
   It is plain JavaScript with no framework and no dependencies, loaded with `defer`, and a pet moves only while it can be seen: the demo is on screen and its tab, Closet section or closed notch is showing.
   AI Usage ticks only while its tab is open and the demo is on screen.
@@ -219,20 +221,28 @@ Check it in WebKit at 1440, 1024, 834, 390 and 320 px wide after a change: open,
 Playwright's element screenshots inject a `<style>` that the CSP refuses; that console error comes from the test tool, not the page.
 The site scrolls smoothly, so Playwright's own scroll-into-view can slide the notch out from under its pointer and close it; tests should set `document.documentElement.style.scrollBehavior = 'auto'` and wait for the open spring before clicking inside the panel.
 
-## Demo pet sprites
+## Pixel art
 
-The home page's interactive demo shows the app's real pet: Mochi, the starter British Shorthair from the icon, and in Party the app's demo friends (Maya's golden retriever in glasses, Priya's Siamese in scrubs and Leo's corgi in a beanie).
-`_pet_sprites.swift` composes and renders the frames with TabbiKitCore's own `PetComposer` and `PetRenderer`, and `_pet_sprites.sh` builds it against the package and runs it from the repo root:
+Every pet, crest and badge on the home page is the app's own: Mochi, the starter British Shorthair from the icon, in the Cozy Hoodie and Beanie, Party's demo friends (Maya's golden retriever in glasses, Priya's Siamese in scrubs and Leo's corgi in a beanie), and the pets, badges and crew crests on the feature cards.
+`_pixel_art.mjs` renders them with the Windows port's TypeScript, which `shared/fixtures` pins to the Mac app's frames, so it needs Node but no Swift build and no install:
 
 ```sh
-site/_pet_sprites.sh
+node --experimental-transform-types site/_pixel_art.mjs
 ```
 
-It writes one PNG atlas per look to `img/demo/pet-<look>.png` (the bare cat, the tiny crown, a few outfits, the four Limited items and the three Party friends) and `img/demo/pets.json`, which says where each animation's row is and how long each frame lasts.
-Each atlas has a row per animation (idle, blink, celebrate, typing), frames left to right, at 1 px per sprite pixel.
-They are 8-bit indexed PNGs of about 1.5 KB each (13 looks, 19 KB in all), and the page scales them up by whole numbers with `image-rendering: pixelated`, so every sprite pixel stays a sharp square at any display density.
-The flame headband's flicker (`PetItemEffect.flicker`, which the app does not draw yet) is made here by splitting each frame into short steps that trade the flame's gold and red pixels.
-Export them again when the pet art or its animations change.
+It writes these to `img/demo`, all 8-bit indexed PNGs at 1 px per sprite pixel, which the page scales up by whole numbers with `image-rendering: pixelated`:
+
+- `pet-<look>.png`, one atlas per look with a row per animation (idle, blink, celebrate, typing) and frames left to right, and `pets.json`, which says where each row is and how long each frame lasts.
+- `parade.png`, the seven dressed pets on the outfit card's shelf.
+- `crests.png`, the three crew crests on the podium, with their gold, silver and bronze laurels.
+- `badges.png`, four badges for the demo's Goals section, then three for the outfit card.
+
+The flame headband's flicker (`PetItemEffect.flicker`, which the app does not draw yet) is made there by splitting each frame into short steps that trade the flame's gold and red pixels.
+Export them again when the pet art, crests, badges or animations change.
+
+`_desk_scene.py` draws the desk with Pillow: `desk.png`, and `desk-lights.png` with only the glow of the string lights and far windows, which `demo.css` fades up and down (it holds still under `prefers-reduced-motion`).
+One image pixel is 4 px on wide screens and 3 px on smaller ones.
+Phones show only about the middle 115 columns, so anything that matters stays near the center.
 
 ## Deploy
 
