@@ -5,46 +5,106 @@
  */
 
 import { useStore } from "../../app/useStore";
-import { tr } from "../../core/localization/tr";
+import { currentLanguage, tr } from "../../core/localization/tr";
 import { PartyCode, type Party, type PartyMember, type PartySession } from "../../core/party/partyModels";
 import { minutesLeft, rosterDuration, rosterStatus, rosterTimeLeft, statusLine } from "../../core/party/partyRoster";
-import { isFoundingMember } from "../../core/party/partyModels";
+import { isFoundingMember, profileStanding } from "../../core/party/partyModels";
+import { rankForLevel, standingHelp } from "../../core/progression/studyLevel";
+import { StudyRankEmblem, nameplateStyle } from "../../ui/kit/StudyLevel";
 import { Card } from "../../ui/kit/Card";
 import { FoundingBadge } from "../../ui/kit/FoundingBadge";
 import { Icon } from "../../ui/kit/Icon";
 import { MarqueeText } from "../../ui/kit/MarqueeText";
 import { Tooltip } from "../../ui/kit/Tooltip";
 import { useElementWidth } from "../../ui/kit/useElementWidth";
+import { textWidth } from "../../ui/shell/measure";
+import { ViewsThatFit } from "../../ui/kit/ViewsThatFit";
 import { PartyCodeField, PartyCopyCode, PartyPet, PartyPillButton, PartyShareInvite, PartyTextButton, statusColor } from "./PartyComponents";
 import { useModerationMenu } from "./PartyModeration";
 import type { PartyStore } from "./partyStore";
+import { PartyModeSwitch, useFitStep } from "./CrewComponents";
+import type { CrewsStore } from "./crewsStore";
 
-export function PartyStage({ store, onFieldFocus }: { store: PartyStore; onFieldFocus: (focused: boolean) => void }) {
+export function PartyStage({ store, crews, onFieldFocus }: { store: PartyStore; crews: CrewsStore; onFieldFocus: (focused: boolean) => void }) {
   const party = useStore(store, (state) => state.party.party);
-  return <Card className="party-stage">{party === undefined ? <PartyLobby store={store} onFieldFocus={onFieldFocus} /> : <PartyRoom party={party} store={store} />}</Card>;
+  return (
+    <Card className="party-stage">
+      {party === undefined ? <PartyLobby store={store} crews={crews} onFieldFocus={onFieldFocus} /> : <PartyRoom party={party} store={store} crews={crews} />}
+    </Card>
+  );
 }
 
 /* MARK: In a party */
 
 const ROOMY_WIDTH = 72;
 
+/** The member status row's caption type, dot and gap (party.css), for measuring what fits. */
+const CAPTION_SIZE = 10.5;
+const CAPTION_WEIGHT = 500;
+const STATUS_DOT = 5;
+const STATUS_GAP = 4;
+
+/**
+ * The room header's layouts, roomiest first (the Mac's PartyRoom.header):
+ * the Party or Crews switch stands where the title was, and the count
+ * shortens and goes before the switch's titles and the share button do;
+ * last, only the pill to the other mode stays.
+ */
+const HEADER_VARIANTS: readonly { count: "long" | "short" | "none"; partyTitle: boolean; share: boolean; crewsTitle: boolean; otherModeOnly: boolean }[] = [
+  { count: "long", partyTitle: true, share: true, crewsTitle: true, otherModeOnly: false },
+  { count: "short", partyTitle: true, share: true, crewsTitle: true, otherModeOnly: false },
+  { count: "none", partyTitle: true, share: true, crewsTitle: true, otherModeOnly: false },
+  { count: "none", partyTitle: false, share: true, crewsTitle: true, otherModeOnly: false },
+  { count: "none", partyTitle: false, share: false, crewsTitle: true, otherModeOnly: false },
+  { count: "none", partyTitle: false, share: false, crewsTitle: false, otherModeOnly: false },
+  { count: "none", partyTitle: false, share: false, crewsTitle: false, otherModeOnly: true },
+];
+const LAST_HEADER_VARIANT = { count: "none", partyTitle: false, share: false, crewsTitle: false, otherModeOnly: true } as const;
+
 /** The party I'm in: its code, everyone's pets, and the shared session. */
-function PartyRoom({ party, store }: { party: Party; store: PartyStore }) {
+function PartyRoom({ party, store, crews }: { party: Party; store: PartyStore; crews: CrewsStore }) {
   const state = useStore(store);
   const [members, width] = useElementWidth<HTMLDivElement>();
   const count = Math.max(party.members.length, 1);
   const column = width === 0 ? ROOMY_WIDTH : Math.min(ROOMY_WIDTH, Math.floor((width - 4 * (count - 1)) / count));
   const isHost = state.party.isHost;
+  const showsCrews = useStore(crews, (crewsState) => crewsState.showsCrews);
   return (
     <div className="party-room">
       <div className="party-room-header">
-        <span className="kit-title party-room-title">{tr("Party")}</span>
-        <PartyCopyCode code={party.code} help={tr("The party code. Click to copy it, then send it to friends.")} />
-        <PartyShareInvite invite={{ kind: "joinParty", code: party.code }} help={tr("Share an invite link. Friends who open it can join this party in one click.")} />
-        <Tooltip text={tr("Members in this party")}>
-          <span className="kit-caption kit-tertiary party-room-count">{tr("%lld of %lld", party.members.length, party.maxMembers)}</span>
-        </Tooltip>
-        <span className="party-spacer" />
+        {/*
+         * As on the Mac: the Party or Crews switch stands where the title
+         * was; on a narrow panel the count shortens, then goes, then the
+         * Party pill loses its title, then the share button goes, and only
+         * then the Crews pill (the Crews UI spec's ladder), so no word is
+         * squeezed, wrapped or covered by Leave in any language.
+         */}
+        <ViewsThatFit
+          count={HEADER_VARIANTS.length}
+          fitKey={`${party.code}|${party.members.length}|${party.maxMembers}|${showsCrews}`}
+          className="party-room-labels"
+          render={(index) => {
+            const variant = HEADER_VARIANTS[index] ?? LAST_HEADER_VARIANT;
+            const count =
+              variant.count === "long"
+                ? tr("%lld of %lld", party.members.length, party.maxMembers)
+                : variant.count === "short"
+                  ? `${party.members.length}/${party.maxMembers}`
+                  : undefined;
+            return (
+              <>
+                <PartyModeSwitch showsCrews={showsCrews} partyTitle={variant.partyTitle} crewsTitle={variant.crewsTitle} otherModeOnly={variant.otherModeOnly} onChange={(shows) => crews.setShowsCrews(shows)} />
+                <PartyCopyCode code={party.code} help={tr("The party code. Click to copy it, then send it to friends.")} />
+                {variant.share && <PartyShareInvite invite={{ kind: "joinParty", code: party.code }} help={tr("Share an invite link. Friends who open it can join this party in one click.")} />}
+                {count !== undefined && (
+                  <Tooltip text={tr("Members in this party")}>
+                    <span className="kit-caption kit-tertiary party-room-count">{count}</span>
+                  </Tooltip>
+                )}
+              </>
+            );
+          }}
+        />
         <PartyTextButton
           title={tr("Leave")}
           busy={store.isPending({ kind: "leaveParty" })}
@@ -77,8 +137,23 @@ function PartyMemberView({ member, isMe, width, store, now }: { member: PartyMem
         : status === "idle"
           ? tr("Online")
           : tr("Offline");
+  // A status too long for the column in the user's language ("noch 19 Min.")
+  // falls back to the short countdown ("19m"), as the Mac's ViewThatFits does.
+  // In the narrowest columns of a full party, where even "19m" does not
+  // fit, the colored dot alone says what they're doing.
+  // The row draws tabular digits, each as wide as a zero, so they are measured as zeros.
+  const fits = (text: string, dot: boolean) =>
+    (dot ? STATUS_DOT + STATUS_GAP : 0) + textWidth(text.replace(/\d/g, "0"), CAPTION_SIZE, CAPTION_WEIGHT) <= width;
+  const shownStatus =
+    shortStatus === undefined || fits(shortStatus, roomy)
+      ? shortStatus
+      : countdown !== undefined && countdown !== shortStatus && fits(countdown, roomy)
+        ? countdown
+        : undefined;
   const name = isMe ? tr("You") : member.profile.name;
   const parts = [tr("%@ with %@", name, member.profile.petName)];
+  const standing = profileStanding(member.profile);
+  if (standing !== undefined) parts.push(standingHelp(standing));
   if (isFoundingMember(member.profile)) parts.push(tr("Founding Member"));
   parts.push(statusLine(member.presence, member.online, now));
   if (member.presence !== undefined && member.presence.todayMinutes > 0) parts.push(tr("%@ today", rosterDuration(member.presence.todayMinutes)));
@@ -94,12 +169,16 @@ function PartyMemberView({ member, isMe, width, store, now }: { member: PartyMem
         </div>
         <div className="party-member-name kit-caption">
           {member.host && roomy && crown}
-          <MarqueeText text={name} userText={!isMe} />
+          {/* The rank's emblem before the name, in its nameplate color; someone on an older app shows neither. */}
+          {standing !== undefined && roomy && <StudyRankEmblem rank={rankForLevel(standing.level)} pixelSize={0.5} />}
+          <span className="party-member-name-text" style={nameplateStyle(standing?.nameplate ?? "plain")}>
+            <MarqueeText text={name} userText={!isMe} />
+          </span>
           {isFoundingMember(member.profile) && roomy && <FoundingBadge isMe={isMe} />}
         </div>
         <div className="party-member-status kit-caption" style={{ color: roomy ? "var(--tertiary-text)" : statusColor(status) }}>
-          {(roomy || shortStatus === undefined) && <span className="party-dot" style={{ background: statusColor(status) }} />}
-          {shortStatus !== undefined && <span className="party-nowrap">{shortStatus}</span>}
+          {(roomy || shownStatus === undefined) && <span className="party-dot" style={{ background: statusColor(status) }} />}
+          {shownStatus !== undefined && <span className="party-nowrap">{shownStatus}</span>}
         </div>
         {menu.element}
       </div>
@@ -189,37 +268,55 @@ function RunningSession({ session, store, labeled }: { session: PartySession; st
 /* MARK: Not in a party */
 
 /** Outside a party: my pet with an invitation to start one or join by code. */
-function PartyLobby({ store, onFieldFocus }: { store: PartyStore; onFieldFocus: (focused: boolean) => void }) {
+function PartyLobby({ store, crews, onFieldFocus }: { store: PartyStore; crews: CrewsStore; onFieldFocus: (focused: boolean) => void }) {
   const state = useStore(store);
-  const [row, width] = useElementWidth<HTMLDivElement>();
-  const shortStart = width > 0 && width < 236;
+  const showsCrews = useStore(crews, (crewsState) => crewsState.showsCrews);
+  /* As on the Mac: the long invitation while it fits whole, else the short one, else none; never an ellipsis. */
+  const [lobby, step] = useFitStep<HTMLDivElement>(2, `${currentLanguage()}|${state.party.profile !== undefined}`);
+  const line = step === 0 ? tr("Start a party and share its code, or join a friend's. Your pets sit side by side while you focus.") : step === 1 ? tr("Start a party, or join a friend's.") : undefined;
   return (
-    <div className="party-lobby">
+    <div ref={lobby} className="party-lobby">
+      <PartyModeSwitch showsCrews={showsCrews} onChange={(shows) => crews.setShowsCrews(shows)} />
       <div className="party-lobby-intro">
         {state.party.profile !== undefined && <PartyPet profile={state.party.profile} pixelSize={1.5} />}
         <div className="party-lobby-words">
           <span className="kit-title">{tr("Study together")}</span>
-          <span className="kit-body kit-secondary party-lobby-line">{tr("Start a party and share its code, or join a friend's. Your pets sit side by side while you focus.")}</span>
+          {line !== undefined && <span className="kit-body kit-secondary party-lobby-line">{line}</span>}
         </div>
       </div>
-      <div ref={row} className="party-lobby-actions">
-        <PartyPillButton
-          title={shortStart ? "" : tr("Start a party")}
-          symbol="plus"
-          prominent
-          busy={store.isPending({ kind: "createParty" })}
-          help={tr("Create a party and get a code to share")}
-          onClick={() => store.createParty()}
-        />
-        <PartyCodeField
-          placeholder={tr("Party code")}
-          symbol="number"
-          length={PartyCode.partyCodeLength}
-          help={tr("Have a code? Type the %lld-character party code and press Return to join", PartyCode.partyCodeLength)}
-          onSubmit={(text) => store.joinParty(text)}
-          onFocusChange={onFieldFocus}
-        />
-      </div>
+      {/*
+       * Start keeps its words while the row also holds the code field whole
+       * (the field never gets narrower than its placeholder needs);
+       * otherwise it shrinks to its plus, as on the Mac.
+       */}
+      <ViewsThatFit
+        count={2}
+        fitKey={tr("Start a party")}
+        className="party-lobby-actions"
+        render={(index) => {
+          const shortStart = index > 0;
+          return (
+            <>
+              <PartyPillButton
+                title={shortStart ? "" : tr("Start a party")}
+                symbol="plus"
+                prominent
+                busy={store.isPending({ kind: "createParty" })}
+                help={tr("Create a party and get a code to share")}
+                onClick={() => store.createParty()}
+              />
+              <PartyCodeField
+                placeholder={tr("Party code")}
+                symbol="number"
+                length={PartyCode.partyCodeLength}
+                help={tr("Have a code? Type the %lld-character party code and press Return to join", PartyCode.partyCodeLength)}
+                onSubmit={(text) => store.joinParty(text)}
+                onFocusChange={onFieldFocus}
+              />
+            </>
+          );
+        }}
+      />
     </div>
   );
 }

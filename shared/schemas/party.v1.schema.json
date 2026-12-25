@@ -56,7 +56,9 @@
         "points": { "type": "integer", "minimum": 0 },
         "level": { "type": "integer", "minimum": 1 },
         "radiant": { "description": "The worn Radiant items, at most one entry per item, sorted. The server always sends it ([] for none); a server from before Radiant leaves it out, which reads as none.", "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/radiantEntry" } },
-        "badges": { "description": "Entitlement ids that show a badge (founding). Friends lists and party rosters only; missing reads as none.", "type": "array", "items": { "type": "string" } }
+        "badges": { "description": "Entitlement ids that show a badge (founding). Friends lists and party rosters only; missing reads as none.", "type": "array", "items": { "type": "string" } },
+        "studyLevel": { "description": "Protocol 3: the Study Level (from 0) the user's app shares, display only. Missing for users whose apps never sent one, which shows no level.", "type": "integer", "minimum": 0, "maximum": 999 },
+        "nameplate": { "description": "Protocol 3: the nameplate color id (catalog nameplates) beside the Study Level. An id an app does not know draws plain.", "$ref": "#/$defs/itemId" }
       }
     },
     "profileBody": {
@@ -73,7 +75,9 @@
         "accessories": { "type": "array", "maxItems": 8, "uniqueItems": true, "items": { "$ref": "#/$defs/itemId" } },
         "points": { "type": "integer", "minimum": 0 },
         "level": { "type": "integer", "minimum": 1 },
-        "radiant": { "description": "The worn Radiant items (limits.maxRadiant). A non-array is refused; entries the server cannot read or does not know are dropped, the first per item is kept, then at most limits.maxRadiant, sorted. [] clears them.", "type": "array", "maxItems": 3, "uniqueItems": true, "items": { "$ref": "#/$defs/radiantEntry" } }
+        "radiant": { "description": "The worn Radiant items (limits.maxRadiant). A non-array is refused; entries the server cannot read or does not know are dropped, the first per item is kept, then at most limits.maxRadiant, sorted. [] clears them.", "type": "array", "maxItems": 3, "uniqueItems": true, "items": { "$ref": "#/$defs/radiantEntry" } },
+        "studyLevel": { "description": "Protocol 3, optional: the Study Level. The server clamps it to 0...catalog limits.maxStudyLevel and only ever shows it; a server from before refuses it as an unknown field.", "type": "integer", "minimum": 0, "maximum": 999 },
+        "nameplate": { "description": "Protocol 3, optional: a catalog nameplates id.", "$ref": "#/$defs/itemId" }
       }
     },
     "registerReply": {
@@ -132,7 +136,16 @@
         "ok": { "const": true },
         "presence": { "$ref": "#/$defs/presence" },
         "heartbeatSeconds": { "description": "Seconds until the next heartbeat; null after offline.", "type": ["number", "null"] },
-        "incomingRequests": { "description": "Protocol 2: friend requests waiting for me, for a badge.", "type": "integer", "minimum": 0 }
+        "incomingRequests": { "description": "Protocol 2: friend requests waiting for me, for a badge.", "type": "integer", "minimum": 0 },
+        "crews": {
+          "description": "Protocol 3: my Study Crew's id (null outside a crew) and the join requests waiting for it when I own it, for a badge.",
+          "type": "object",
+          "required": ["requests", "crew"],
+          "properties": {
+            "requests": { "type": "integer", "minimum": 0 },
+            "crew": { "type": ["string", "null"] }
+          }
+        }
       }
     },
     "partyRef": {

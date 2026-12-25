@@ -117,16 +117,16 @@ describe("radiant in the profile", () => {
   });
 });
 
-describe("schema step 15", () => {
-  it("adds the radiant column to a database at version 14, reading its users as wearing none", async () => {
+describe("schema step 17", () => {
+  it("adds the radiant column to a database at version 16, reading its users as wearing none", async () => {
     await runInDurableObject(hub(), (_, state) => {
       const sql = state.storage.sql;
       sql.exec("ALTER TABLE users DROP COLUMN radiant");
-      sql.exec("UPDATE schema_version SET version = 14");
+      sql.exec("UPDATE schema_version SET version = 16");
       sql.exec(`INSERT INTO users (code, token_hash, name, pet_name, species, breed, colors, costume, accessories, points, level, created_at)
         VALUES ('RADNT2AA', 'radiant-migration', 'n', 'p', 'cat', 'tabby', '[]', 'none', '["crown"]', 5, 1, 0)`);
       migrate(state.storage);
-      expect(sql.exec("SELECT version FROM schema_version").toArray()).toEqual([{ version: 15 }]);
+      expect(sql.exec("SELECT version FROM schema_version").toArray()).toEqual([{ version: 17 }]);
       expect(sql.exec("SELECT accessories, points, radiant FROM users WHERE code = 'RADNT2AA'").toArray())
         .toEqual([{ accessories: '["crown"]', points: 5, radiant: "[]" }]);
     });

@@ -26,7 +26,7 @@ import { loadRepoJson } from "../../support/fixtures";
 // are checked on the way in, and agree with the JSON Schema. Every file is
 // also validated against shared/schemas/pets.v1.schema.json with Ajv.
 
-const FAMILIES = ["animations", "badge", "breeds", "cat", "costume", "dog", "effect", "paw", "prop", "tail", "walk"];
+const FAMILIES = ["animations", "badge", "breeds", "cat", "costume", "dog", "effect", "paw", "prop", "rank", "tail", "walk"];
 const ART_FOLDER = "Sources/TabbiKitCore/Pets/PetArt";
 
 type Json = Record<string, unknown>;
@@ -55,9 +55,10 @@ function gridTexts(grids: readonly SpriteGrid[]): string[] {
 describe("PetArt", () => {
   it("every bundled art file loads", () => {
     const folder = fileURLToPath(new URL(`../../../../${ART_FOLDER}`, import.meta.url));
+    /* crew.json is the Study Crews icon set, in its own format (crew-icons.v1, read by crewIconArt.ts and tested with it). */
     const names = readdirSync(folder)
       /* The Radiant effects live beside the art in their own formats (`radiantArt`). */
-      .filter((name) => name.endsWith(".json") && !name.startsWith("radiant"))
+      .filter((name) => name.endsWith(".json") && name !== "crew.json" && !name.startsWith("radiant"))
       .map((name) => name.slice(0, -".json".length))
       .sort();
     expect(names).toEqual(FAMILIES);

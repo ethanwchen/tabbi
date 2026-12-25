@@ -22,7 +22,7 @@
  */
 
 import type { ModuleContext } from "../../app/context";
-import { Store, type Observable } from "../../app/store";
+import { Emitter, Store, type Observable } from "../../app/store";
 import type { ActivityRecord } from "../../core/activity/activityRecord";
 import { tr } from "../../core/localization/tr";
 import { isEphemeral } from "../../core/modules/runMode";
@@ -40,7 +40,8 @@ import { PartyError, partyErrorMessage } from "../../core/party/partyError";
 import { PartyHeartbeatSchedule } from "../../core/party/partyHeartbeatSchedule";
 import type { PartyInvite } from "../../core/party/partyInvite";
 import { PartyInviteFlow } from "../../core/party/partyInviteFlow";
-import { PartyCode, type Party, type PartyFriendRequest, type PartyProfile } from "../../core/party/partyModels";
+import { PartyCode, sharingStanding, type Party, type PartyCrewsPulse, type PartyFriendRequest, type PartyProfile } from "../../core/party/partyModels";
+import type { StudyStanding } from "../../core/progression/studyLevel";
 import { NO_REFUSAL, refusalUnion, type PartyBlockedUser, type PartyNameRefusal, type PartyReport, type PartyReportReason } from "../../core/party/partyModeration";
 import { PartyPresenceTracker } from "../../core/party/partyPresenceTracker";
 import { PartyRefreshPlan, type PartyFeed } from "../../core/party/partyRefreshPlan";
@@ -106,6 +107,8 @@ export interface PartyStoreState {
   readonly deletionNotice: string | undefined;
   /** My pet as friends should see it. */
   readonly pet: PetProfile;
+  /** My Study Level and nameplate as friends should see them (ClosetStore's standing). */
+  readonly standing: StudyStanding | undefined;
   /** The names the server refused on the last connect. */
   readonly serverRefusedNames: PartyNameRefusal;
   /** Whether the stored settings have been read; nothing connects before. */
@@ -200,6 +203,7 @@ export class PartyStore extends Store<PartyStoreState> {
       celebration: undefined,
       deletionNotice: undefined,
       pet,
+      standing: undefined,
       serverRefusedNames: NO_REFUSAL,
       settingsLoaded: ephemeral,
     });
@@ -220,11 +224,15 @@ export class PartyStore extends Store<PartyStoreState> {
     const context = this.context;
     this.stops.push(
       context.snapshot.subscribe(() => this.focusDidChange(context.snapshot.get().focus)),
-      studyPet(context).subscribe(() => this.updatePet(studyPet(context).state.profile)),
+      studyPet(context).subscribe(() => {
+        this.updatePet(studyPet(context).state.profile);
+        this.updateStanding(studyPet(context).state.progression.standing);
+      }),
       context.settings.settings.subscribe(() => this.nameDidChange(context.settings.current.displayName)),
     );
     this.focusDidChange(context.snapshot.get().focus);
     this.nameDidChange(context.settings.current.displayName);
+    this.updateStanding(studyPet(context).state.progression.standing);
   }
 
   /** Each stay in a shared session as it ends, whether it ran to its end or was cut short. */
@@ -530,6 +538,14 @@ export class PartyStore extends Store<PartyStoreState> {
     if (this.account !== undefined) this.connect();
   }
 
+  /** My Study Level or nameplate changed: friends see it after the sync. */
+  private updateStanding(standing: StudyStanding): void {
+    const current = this.state.standing;
+    if (current !== undefined && current.level === standing.level && current.nameplate === standing.nameplate) return;
+    this.setState({ standing });
+    if (this.account !== undefined) this.connect();
+  }
+
   /** The stored identity changed (signed in with Apple, signed out or deleted the account): reconnect as the new one. */
   identityDidChange(): void {
     if (this.isDemo || this.isSnapshot) return;
@@ -737,6 +753,27 @@ export class PartyStore extends Store<PartyStoreState> {
 
   private confirm(message: string): void {
     this.setNotice(message, true);
+  }
+
+  /* MARK: Crews */
+
+  private readonly crewsPulseEmitter = new Emitter<PartyCrewsPulse>();
+  /** The heartbeat reply's Study Crews news (waiting join requests, my crew), which `CrewsStore` follows. */
+  readonly crewsPulse = this.crewsPulseEmitter.on;
+
+  /** The identity Crews calls the server with, while Party is connected. */
+  get crewAccount(): PartyAccount | undefined {
+    return this.state.party.connection.kind === "connected" ? this.account : undefined;
+  }
+
+  /** Whether this store renders a snapshot, so Crews stays offline too. */
+  get isSnapshotRun(): boolean {
+    return this.isSnapshot;
+  }
+
+  /** Shows a Crews notice in the panel's notice capsule. */
+  showNotice(message: string, confirms: boolean): void {
+    this.setNotice(message, confirms);
   }
 
   /* MARK: Moderation */
@@ -998,7 +1035,9 @@ export class PartyStore extends Store<PartyStoreState> {
     this.cancelConnect();
     const generation = this.connectGeneration;
     this.replaceParty((party) => party.willReconnect());
-    const update = partyProfileUpdate(this.state.settings, this.state.pet);
+    const petUpdate = partyProfileUpdate(this.state.settings, this.state.pet);
+    const standing = this.state.standing;
+    const update = standing === undefined ? petUpdate : sharingStanding(petUpdate, standing);
     account.connect(update).then(
       (profile) => {
         if (generation !== this.connectGeneration || this.account !== account) return;
@@ -1047,6 +1086,7 @@ export class PartyStore extends Store<PartyStoreState> {
           const waiting = reply.incomingRequests;
           this.replaceParty((party) => party.didCountWaitingRequests(waiting));
         }
+        if (reply.crews !== undefined) this.crewsPulseEmitter.emit(reply.crews);
         this.scheduleHeartbeat(this.heartbeats.delayAfterSuccess(reply), generation);
       },
       (error: unknown) => {

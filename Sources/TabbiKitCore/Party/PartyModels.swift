@@ -22,6 +22,14 @@ public struct PartyProfile: Codable, Hashable, Sendable {
     /// upgraded item it wears (`PartyPetAppearance.radiant`). Older servers
     /// and apps leave it out, which reads as none: the normal item.
     public var radiant: [String]
+    /// The Study Level (`StudyLevel`, from 0), sent by apps from 1.0.6 on
+    /// through servers that keep it (protocol 3). Nil from an older app or
+    /// server, which shows no level rather than a wrong one. Only ever drawn;
+    /// nothing counts on it.
+    public var studyLevel: Int?
+    /// The nameplate color id (`Nameplate`) beside `studyLevel`; nil, or an
+    /// id this app does not know, draws plain.
+    public var nameplate: String?
 
     public init(
         code: String,
@@ -35,7 +43,9 @@ public struct PartyProfile: Codable, Hashable, Sendable {
         points: Int = 0,
         level: Int = 1,
         badges: [String] = [],
-        radiant: [String] = []
+        radiant: [String] = [],
+        studyLevel: Int? = nil,
+        nameplate: String? = nil
     ) {
         self.code = code
         self.name = name
@@ -49,10 +59,13 @@ public struct PartyProfile: Codable, Hashable, Sendable {
         self.level = level
         self.badges = badges
         self.radiant = radiant
+        self.studyLevel = studyLevel
+        self.nameplate = nameplate
     }
 
     private enum CodingKeys: String, CodingKey {
-        case code, name, petName, species, breed, colors, costume, accessories, points, level, badges, radiant
+        case code, name, petName, species, breed, colors, costume, accessories, points, level, badges, studyLevel,
+             nameplate, radiant
     }
 
     public init(from decoder: any Decoder) throws {
@@ -69,6 +82,11 @@ public struct PartyProfile: Codable, Hashable, Sendable {
         level = try container.decode(Int.self, forKey: .level)
         badges = try container.decodeIfPresent([String].self, forKey: .badges) ?? []
         radiant = (try? container.decodeIfPresent([String].self, forKey: .radiant)) ?? nil ?? []
+        // Read leniently: a value of the wrong type or out of range from a
+        // newer or broken server is left out instead of failing the reply.
+        studyLevel = (try? container.decodeIfPresent(Int.self, forKey: .studyLevel)).flatMap { $0 }
+            .flatMap { (0...StudyLevel.maxShared).contains($0) ? $0 : nil }
+        nameplate = (try? container.decodeIfPresent(String.self, forKey: .nameplate)).flatMap { $0 }
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -84,8 +102,18 @@ public struct PartyProfile: Codable, Hashable, Sendable {
         try container.encode(points, forKey: .points)
         try container.encode(level, forKey: .level)
         try container.encode(badges, forKey: .badges)
+        try container.encodeIfPresent(studyLevel, forKey: .studyLevel)
+        try container.encodeIfPresent(nameplate, forKey: .nameplate)
         // Left out when empty, so profiles without Radiant items encode as before.
         if !radiant.isEmpty { try container.encode(radiant, forKey: .radiant) }
+    }
+
+    /// The Study Level and nameplate to draw for this person, or nil when
+    /// their app or the server does not share one (show no level at all).
+    public var standing: StudyStanding? {
+        guard let studyLevel else { return nil }
+        return StudyStanding(level: StudyLevel(studyLevel),
+                             nameplate: nameplate.flatMap(Nameplate.init(rawValue:)) ?? .plain)
     }
 
     /// Whether the user is a Founding Member: signed in during Tabbi's
@@ -118,6 +146,11 @@ public struct PartyProfileUpdate: Encodable, Hashable, Sendable {
     /// The Radiant effects the pet shows (`PartyProfile.radiant`); nil keeps
     /// the server's value. Older servers ignore it.
     public var radiant: [String]?
+    /// The Study Level and nameplate color id, protocol 3 (`StudyStanding`).
+    /// A server from before refuses them, so `PartyAccount` sends the
+    /// profile again without them (`withoutStudyLevel()`).
+    public var studyLevel: Int?
+    public var nameplate: String?
 
     public init(
         name: String? = nil,
@@ -129,7 +162,9 @@ public struct PartyProfileUpdate: Encodable, Hashable, Sendable {
         accessories: [String]? = nil,
         points: Int? = nil,
         level: Int? = nil,
-        radiant: [String]? = nil
+        radiant: [String]? = nil,
+        studyLevel: Int? = nil,
+        nameplate: String? = nil
     ) {
         self.radiant = radiant
         self.name = name
@@ -141,6 +176,26 @@ public struct PartyProfileUpdate: Encodable, Hashable, Sendable {
         self.accessories = accessories
         self.points = points
         self.level = level
+        self.studyLevel = studyLevel
+        self.nameplate = nameplate
+    }
+
+    /// The update with `standing` to share: the level, capped at what the
+    /// server keeps, and the nameplate's id.
+    public func sharing(_ standing: StudyStanding) -> PartyProfileUpdate {
+        var update = self
+        update.studyLevel = min(standing.level.value, StudyLevel.maxShared)
+        update.nameplate = standing.nameplate.rawValue
+        return update
+    }
+
+    /// This update as a server from before protocol 3 takes it: without the
+    /// Study Level fields, which it refuses as unknown.
+    public func withoutStudyLevel() -> PartyProfileUpdate {
+        var update = self
+        update.studyLevel = nil
+        update.nameplate = nil
+        return update
     }
 }
 
@@ -230,11 +285,28 @@ public struct PartyHeartbeatReply: Hashable, Sendable {
     /// badge while its panel is closed; nil from a server without friend
     /// requests.
     public var incomingRequests: Int?
+    /// Study Crews news riding along (protocol 3 and up): requests waiting
+    /// for the crew I own, and the crew I am in; nil from older servers.
+    public var crews: PartyCrewsPulse?
 
-    public init(presence: PartyPresence, nextHeartbeat: TimeInterval?, incomingRequests: Int? = nil) {
+    public init(presence: PartyPresence, nextHeartbeat: TimeInterval?, incomingRequests: Int? = nil,
+                crews: PartyCrewsPulse? = nil) {
         self.presence = presence
         self.nextHeartbeat = nextHeartbeat
         self.incomingRequests = incomingRequests
+        self.crews = crews
+    }
+}
+
+/// The heartbeat reply's `crews`: how many join requests wait for the crew I
+/// own, and which crew I am in, so an approval shows without polling.
+public struct PartyCrewsPulse: Codable, Hashable, Sendable {
+    public var requests: Int
+    public var crew: String?
+
+    public init(requests: Int, crew: String?) {
+        self.requests = requests
+        self.crew = crew
     }
 }
 

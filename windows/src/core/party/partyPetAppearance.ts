@@ -476,7 +476,7 @@ export const VERSION4_ACCESSORIES: ReadonlySet<string> = new Set([
 ]);
 
 /** The update with no `radiant` field, so the server keeps its value. */
-function withoutRadiant(update: PartyProfileUpdate): PartyProfileUpdate {
+export function withoutRadiant(update: PartyProfileUpdate): PartyProfileUpdate {
   const copy: { -readonly [K in keyof PartyProfileUpdate]: PartyProfileUpdate[K] } = { ...update };
   delete copy.radiant;
   return copy;

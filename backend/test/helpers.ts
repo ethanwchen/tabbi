@@ -42,7 +42,8 @@ export async function oldCall(method: string, path: string, body?: unknown, toke
   return callWithProtocol(null, method, path, body, token, ip);
 }
 
-async function callWithProtocol(
+/** A request from an app that sends `protocol` (null: no header, an app up to 1.0.0). */
+export async function callWithProtocol(
   protocol: number | null, method: string, path: string, body?: unknown, token?: string, ip = "10.255.0.1",
 ): Promise<Reply> {
   const headers: Record<string, string> = { "Content-Type": "application/json", "CF-Connecting-IP": ip };
@@ -96,4 +97,15 @@ export async function befriend(a: { code: string; token: string }, b: { code: st
   if (asked.body.status === "friends") return;
   const accepted = await call("POST", `/v1/friends/${a.code}/accept`, undefined, b.token);
   expect(accepted.status).toBe(200);
+}
+
+/**
+ * Undoes schema step 16 (Study Crews), for the tests that rewind a database to an older version and
+ * migrate it forward again.
+ */
+export function dropCrewsTables(sql: SqlStorage): void {
+  for (const table of [
+    "crews", "crew_members", "crew_stints", "crew_sessions", "crew_day_credits", "crew_weeks", "crew_awards", "crew_rollups",
+    "crew_removals", "crew_reports", "crew_flags", "crew_name_holds", "crew_join_requests", "crew_results",
+  ]) sql.exec(`DROP TABLE ${table}`);
 }
