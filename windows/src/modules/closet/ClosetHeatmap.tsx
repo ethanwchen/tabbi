@@ -80,12 +80,14 @@ function HeatmapHeader({ summary, streak, hovered }: { summary: StudyHeatmap; st
     const long = tr("Every focused minute fills in today's square");
     const shortText = tr("Focus to fill in today's square");
     const streakWidth = streakLabelWidth(streak, false);
-    const fitsLong = width === 0 || textWidth(long, 12, 500) + 4 + streakWidth <= width;
+    const fits = (text: string) => width === 0 || textWidth(text, 12, 500) + 4 + streakWidth <= width;
+    const text = fits(long) ? long : shortText;
     content = (
       <>
-        <span className="kit-body-emphasis kit-secondary closet-heatmap-empty">{fitsLong ? long : shortText}</span>
+        <span className="kit-body-emphasis kit-secondary closet-heatmap-empty">{text}</span>
         <span className="closet-spacer" />
-        <StreakLabel streak={streak} short={false} />
+        {/* Where even the short line would be cut off, it keeps the row: "No streak yet" says nothing more here. */}
+        {fits(text) && <StreakLabel streak={streak} short={false} />}
       </>
     );
   } else {

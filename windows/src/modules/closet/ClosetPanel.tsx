@@ -326,14 +326,16 @@ function ClosetPetCard({ store }: { store: ClosetStore }) {
           /*
            * The Study Level sits beside the name ("Mochi  Lv 12 Ember"): the
            * rank's name goes first, then "Lv", and only a name too long for
-           * the card scrolls, so nothing is ever cut off.
+           * the card scrolls, so nothing is ever cut off. A pet still called
+           * by a long breed name keeps the row to itself until it is named.
            */
           <VariantsThatFit
-            count={STUDY_LEVEL_LENGTHS.length + 1}
+            count={STUDY_LEVEL_LENGTHS.length + (isUnnamed ? 2 : 1)}
             fitKey={`${profile.name}|${state.progression.studyLevel}|${state.progression.nameplate}`}
             className="closet-name-line"
             render={(index) => {
-              const scrolls = index >= STUDY_LEVEL_LENGTHS.length;
+              const nameOnly = isUnnamed && index === STUDY_LEVEL_LENGTHS.length;
+              const scrolls = !nameOnly && index >= STUDY_LEVEL_LENGTHS.length;
               const length = STUDY_LEVEL_LENGTHS[Math.min(index, STUDY_LEVEL_LENGTHS.length - 1)] ?? "number";
               return (
                 <>
@@ -346,7 +348,7 @@ function ClosetPetCard({ store }: { store: ClosetStore }) {
                       setRenaming(true);
                     }}
                   />
-                  <StudyLevelLabel standing={state.progression.standing} length={length} />
+                  {!nameOnly && <StudyLevelLabel standing={state.progression.standing} length={length} />}
                 </>
               );
             }}

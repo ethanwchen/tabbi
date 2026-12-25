@@ -43,13 +43,13 @@ struct ClosetHeatmapSection: View {
                     .monospacedDigit()
                 Spacer(minLength: 0)
             } else if summary.bestDay == nil {
+                // Where even the short line would be cut off (Compact), it
+                // keeps the row: "No streak yet" says nothing more here.
                 ViewThatFits(in: .horizontal) {
-                    Text("Every focused minute fills in today's square", bundle: .tabbi)
-                    Text("Focus to fill in today's square", bundle: .tabbi)
+                    emptyRow(Text("Every focused minute fills in today's square", bundle: .tabbi), streak: true)
+                    emptyRow(Text("Focus to fill in today's square", bundle: .tabbi), streak: true)
+                    emptyRow(Text("Focus to fill in today's square", bundle: .tabbi), streak: false)
                 }
-                    .font(Theme.Typography.bodyEmphasis)
-                    .foregroundStyle(Theme.Palette.secondaryText)
-                Spacer(minLength: 0)
             } else {
                 // Longer languages ("in den letzten 30 Tagen") would cut the
                 // caption off, so the streak first shortens to its flame and
@@ -60,7 +60,7 @@ struct ClosetHeatmapSection: View {
                     totalRow(summary, caption: false, shortStreak: false)
                 }
             }
-            if hovered != nil || summary.bestDay == nil {
+            if hovered != nil {
                 streakLabel(short: false)
             }
         }
@@ -68,6 +68,17 @@ struct ClosetHeatmapSection: View {
         .frame(height: 16)
         .help(bestDayHelp(summary))
         .accessibilityElement(children: .combine)
+    }
+
+    /// The line shown before the first focused minute, with or without the streak.
+    private func emptyRow(_ text: Text, streak: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.xs) {
+            text
+                .font(Theme.Typography.bodyEmphasis)
+                .foregroundStyle(Theme.Palette.secondaryText)
+            Spacer(minLength: 0)
+            if streak { streakLabel(short: false) }
+        }
     }
 
     /// The last 30 days' total, its caption and the streak, at one width.

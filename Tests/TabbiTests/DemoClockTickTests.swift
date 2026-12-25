@@ -36,6 +36,24 @@ final class DemoClockTickTests: XCTestCase {
         XCTAssertGreaterThan(store.now, start)
     }
 
+    /// With Today open instead of the Timer tab nothing ticks the session,
+    /// so its phase end has to arrive on its own or Today's card freezes.
+    func testTheDemoStudySessionEndsItsBlockWhileItsPanelIsHidden() {
+        let store = StudyStore(storage: EditionStorage(root: folder), runMode: .demo, demoFocusLeft: 1)
+        XCTAssertEqual(store.session.phase, .focus)
+        let ended = expectation(description: "the block ends")
+        ended.assertForOverFulfill = false
+        store.$session.filter { $0.phase != .focus }.sink { _ in ended.fulfill() }.store(in: &cancellables)
+        wait(for: [ended], timeout: 4)
+    }
+
+    func testTheDemoPomodoroArmsItsPhaseEndWhileHidden() throws {
+        let store = FocusStore(runMode: .demo, defaults: InMemoryDefaults())
+        XCTAssertEqual(try XCTUnwrap(store.phaseEndDate), try XCTUnwrap(store.timer.endsAt))
+        let still = FocusStore(runMode: RunMode(isDemo: true, isSnapshot: true), defaults: InMemoryDefaults())
+        XCTAssertNil(still.phaseEndDate, "a snapshot's clock stays still")
+    }
+
     func testASnapshotFocusTimerStaysStill() {
         let store = FocusStore(runMode: RunMode(isDemo: true, isSnapshot: true), defaults: InMemoryDefaults())
         store.setVisible(true, viewer: .focus)

@@ -46,6 +46,8 @@ final class FocusStore: ObservableObject {
     private var ticker: Timer?
     /// Catches up when the running phase ends, even if the Mac slept through it.
     private lazy var phaseEnd = WallClockAlarm { [weak self] in self?.catchUp() }
+    /// When the running phase is due to end on its own; for tests.
+    var phaseEndDate: Date? { phaseEnd.date }
     /// Saves the last-alive time while a session runs, so a crash ends it
     /// close to when it really stopped.
     private var heartbeat: Timer?
@@ -71,6 +73,7 @@ final class FocusStore: ObservableObject {
             timer = Self.demoTimer(now: Date())
             sessionsToday = 2
             notifications = nil
+            armPhaseEnd()
             return
         }
         timer = storage.loadTimer()
@@ -250,16 +253,23 @@ final class FocusStore: ObservableObject {
     /// action withdraws the pending banner; a phase that ended on its own keeps
     /// it, since macOS may not have delivered it yet.
     private func scheduleSideEffects(withdrawingPending: Bool) {
+        armPhaseEnd()
         guard !isEphemeral else { return }
         storage.save(timer)
         updateHeartbeat()
 
         if withdrawingPending { notifications?.cancelPending() }
-        guard let endsAt = timer.endsAt else {
+        guard let endsAt = timer.endsAt else { return }
+        notifications?.schedule(phaseEndingAt: endsAt, timer: timer)
+    }
+
+    /// Arms the one-shot timer for the running phase's end. The demo arms it
+    /// too, so its Pomodoro moves on while no panel is ticking it.
+    private func armPhaseEnd() {
+        guard !isSnapshot, let endsAt = timer.endsAt else {
             phaseEnd.cancel()
             return
         }
-        notifications?.schedule(phaseEndingAt: endsAt, timer: timer)
         phaseEnd.schedule(at: endsAt, tolerance: 0.2)
     }
 
