@@ -173,12 +173,16 @@ final class CrashHandlerTests: XCTestCase {
         }
     }
 
+    /// Never optimized (CI builds the tests with `-O`), so its frame stays in
+    /// the stack the test looks for.
+    @inline(never) @_optimize(none)
     private static func raiseUncaughtException() {
         NSException(name: NSExceptionName(exceptionName), reason: exceptionReason, userInfo: nil).raise()
     }
 
-    /// Recurses until the stack runs out; the buffer and the work after the
-    /// call keep it from becoming a loop.
+    /// Recurses until the stack runs out. Never optimized (CI builds the tests
+    /// with `-O`), which would turn it into a loop that never ends.
+    @inline(never) @_optimize(none)
     private static func recurse(_ depth: Int) -> Int {
         var buffer = (depth, depth, depth, depth, depth, depth, depth, depth)
         let next = withUnsafeMutableBytes(of: &buffer) { recurse(depth &+ Int($0[0])) }
