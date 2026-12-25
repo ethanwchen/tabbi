@@ -15,6 +15,8 @@ with open(pathlib.Path(__file__).parent.parent / 'Resources' / 'Info.plist', 'rb
 # (version, when, one sentence). Keep each line short and warm: the details
 # live in the GitHub release notes, which the page links to.
 RELEASES = [
+    ('1.0.7', 'Radiant upgrades',
+     'Upgrade eight shop favorites to Radiant, and they come alive with glints, sparks and a glow of their own.'),
     ('1.0.6', 'Study Crews and Study Level',
      'Study Crews: race for the weekly top 3 together. Study Level: endless levels from focus hours, with ranks and name colors. Plus fifteen new outfits and the Heirloom shelf.'),
     ('1.0.5', 'Goals and badges',

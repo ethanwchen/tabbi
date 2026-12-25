@@ -1,6 +1,6 @@
 [package]
 name = "tabbi-windows"
-version = "1.0.6"
+version = "1.0.7"
 description = "Tabbi for Windows: the island host"
 license = "MIT"
 edition = "2024"

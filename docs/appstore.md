@@ -261,6 +261,26 @@ Hello from Tabbi! Your laptop notch is now a cozy home for focus, planning and a
 
 For later versions, one warm line naming the headline change, then short New, Better and Fixed lists in plain words, ending with "Thanks for focusing with Tabbi. Your pet says hi."
 
+For 1.0.7:
+
+```
+Make your favorites shine! Eight items from the shop can now be upgraded to Radiant, each with an animated effect of its own.
+
+New
+- Radiant upgrades for the Wizard Hat, Tiny Crown, Dinosaur Hoodie, Astronaut Helmet, Graduation Cap, Tiny Rain Cloud, White Coat and Blindfolded Sorcerer
+- Pick Bold or Subtle for each one, or turn the effect off
+- Pin an upgrade as your goal and watch the points add up
+- Friends in Party see your Radiant items shine
+
+Better
+- The Tiny Rain Cloud now shows in the closed notch, not just its drops
+
+Fixed
+- A new pet's name reads whole in the Closet
+
+Thanks for focusing with Tabbi. Your pet says hi.
+```
+
 For 1.0.6:
 
 ```
