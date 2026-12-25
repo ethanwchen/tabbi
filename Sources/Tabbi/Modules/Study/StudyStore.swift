@@ -117,11 +117,13 @@ final class StudyStore: ObservableObject {
     ///     while the panel shows, or a pet cheer beside the closed notch.
     ///   - defaults: where the session and settings are saved; tests pass
     ///     a suite of their own.
+    ///   - demoFocusLeft: time left in the demo's focus block; nil keeps the usual.
     ///   - interruptions: where sleep and quit are announced; tests pass
     ///     centers of their own.
     init(menu: StudyMethodMenu = .all, goal: StudyDailyGoal = .standard, storage: EditionStorage,
          activity: ActivityLog? = nil, focusMode: FocusController? = nil, petProfile: PetProfile = .starter(.cat),
          celebrations: CelebrationCenter? = nil, runMode: RunMode, defaults: UserDefaults = .standard,
+         demoFocusLeft: TimeInterval? = StudySnapshotState.demoFocusLeft,
          interruptions: (workspace: NotificationCenter, app: NotificationCenter)? = nil) {
         self.defaults = defaults
         isDemo = runMode.isDemo
@@ -136,13 +138,14 @@ final class StudyStore: ObservableObject {
             timer = .standard
             let now = Date()
             let session = Self.demoSession(StudySnapshotState.current, now: now,
-                                           focusLeft: StudySnapshotState.demoFocusLeft ?? Self.demoFocusLeft)
+                                           focusLeft: demoFocusLeft ?? Self.demoFocusLeft)
             self.session = session
             log = Self.demoLog(now: now)
             deepFocus = true
             logURL = nil
             logIsUnreadable = false
             pet = PetPlayer(profile: .starter(.cat), asleep: StudyPetCue.isDozing(session), seed: 7)
+            armPhaseEnd()
             return
         }
         let custom = defaults.data(forKey: Self.customKey)
@@ -458,15 +461,21 @@ final class StudyStore: ObservableObject {
     }
 
     /// Moves finished stretches into the log, saves the session and the log,
-    /// and arms a one-shot timer for the running phase's end.
+    /// and arms the phase-end timer.
     private func scheduleSideEffects() {
+        armPhaseEnd()
         guard !isDemo, !isSnapshot else { return }
         collectLog()
         if let data = try? JSONEncoder().encode(session) { defaults.set(data, forKey: Self.sessionKey) }
 
         updateHeartbeat()
+    }
 
-        guard let endsAt = session.endsAt else {
+    /// Arms the one-shot timer for the running phase's end. The demo arms it
+    /// too: with another tab open nothing else moves its session on, and
+    /// Today's card would stay on the block that ran out.
+    private func armPhaseEnd() {
+        guard !isSnapshot, let endsAt = session.endsAt else {
             phaseEnd.cancel()
             return
         }

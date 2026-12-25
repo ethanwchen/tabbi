@@ -207,11 +207,14 @@ private struct ClosetPetCard: View {
         } else {
             // The Study Level sits beside the name ("Mochi  Lv 12 Ember"):
             // the rank's name goes first, then "Lv", and only a name too
-            // long for the card scrolls, so nothing is ever cut off.
+            // long for the card scrolls, so nothing is ever cut off. A pet
+            // still called by a long breed name ("British Shorthair") keeps
+            // the row to itself until it is named, so a new user reads it whole.
             ViewThatFits(in: .horizontal) {
                 ForEach(StudyLevelLabel.Length.allCases, id: \.self) { length in
                     nameLine(length: length, scrolls: false)
                 }
+                if isUnnamed { nameButton(scrolls: false) }
                 nameLine(length: .number, scrolls: true)
             }
         }
@@ -219,13 +222,17 @@ private struct ClosetPetCard: View {
 
     private func nameLine(length: StudyLevelLabel.Length, scrolls: Bool) -> some View {
         HStack(spacing: Theme.Spacing.xxs) {
-            ClosetNameButton(name: store.profile.name, nameplate: store.progression.nameplate, scrolls: scrolls) {
-                draft = store.profile.name
-                isRenaming = true
-            }
+            nameButton(scrolls: scrolls)
             StudyLevelLabel(store.progression.standing, length: length)
         }
         .motion(Theme.Motion.content, value: store.progression.studyLevel)
+    }
+
+    private func nameButton(scrolls: Bool) -> some View {
+        ClosetNameButton(name: store.profile.name, nameplate: store.progression.nameplate, scrolls: scrolls) {
+            draft = store.profile.name
+            isRenaming = true
+        }
     }
 
     private func commit() {
