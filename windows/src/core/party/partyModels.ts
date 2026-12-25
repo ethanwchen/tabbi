@@ -27,6 +27,12 @@ export interface PartyProfile {
   /** Badge ids shown next to the name (`PARTY_BADGE_FOUNDING`); absent reads as none. */
   readonly badges: readonly string[];
   /**
+   * The Radiant effects the pet shows, `<item id>:<bold|subtle>` for each
+   * upgraded item it wears (`partyRadiant`). Older servers and apps leave it
+   * out, which reads as none: the normal item.
+   */
+  readonly radiant: readonly string[];
+  /**
    * The Study Level, sent by apps from 1.0.6 on through servers that keep it
    * (protocol 3); undefined from an older app or server, which shows no
    * level. Only ever drawn.
@@ -61,6 +67,7 @@ export function partyProfile(
     points: 0,
     level: 1,
     badges: [],
+    radiant: [],
     ...fields,
   };
 }
@@ -83,6 +90,8 @@ export interface PartyProfileUpdate {
   /** The Study Level and nameplate color id (protocol 3). */
   readonly studyLevel?: number;
   readonly nameplate?: string;
+  /** The Radiant effects the pet shows (`PartyProfile.radiant`); absent keeps the server's value. */
+  readonly radiant?: readonly string[];
 }
 
 /** The update with `standing` to share: the level capped at what the server keeps. Port of `sharing(_:)`. */
@@ -104,7 +113,7 @@ export function sameProfileUpdate(a: PartyProfileUpdate, b: PartyProfileUpdate):
   if (keys.some((key) => a[key] !== b[key])) return false;
   const sameList = (x: readonly string[] | undefined, y: readonly string[] | undefined) =>
     x === undefined || y === undefined ? x === y : x.length === y.length && x.every((value, index) => value === y[index]);
-  return sameList(a.colors, b.colors) && sameList(a.accessories, b.accessories);
+  return sameList(a.colors, b.colors) && sameList(a.accessories, b.accessories) && sameList(a.radiant, b.radiant);
 }
 
 /** Port of PartyStatus: what a user is doing, as heartbeats report it. `onBreak` is `break` on the wire. */
@@ -400,6 +409,8 @@ export function readProfile(value: unknown): PartyProfile {
     points: integer(object, "points"),
     level: integer(object, "level"),
     badges: optional(object, "badges", strings) ?? [],
+    /* Lenient like the Mac's `try?`: a value that is not a list of strings reads as none. */
+    radiant: Array.isArray(object.radiant) && object.radiant.every((entry) => typeof entry === "string") ? (object.radiant as string[]) : [],
     // Read leniently, like the Mac's `try?`: a wrong type or a level out of
     // range is left out instead of failing the reply.
     studyLevel: lenientStudyLevel(object.studyLevel),

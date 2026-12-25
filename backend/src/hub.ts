@@ -356,6 +356,15 @@ ALTER TABLE users ADD COLUMN nameplate TEXT;
 `;
 
 /**
+ * Radiant item upgrades the pet wears (see parseRadiant in lib.ts). Rows from before this step read as
+ * none, which is also what an app that does not know Radiant gets to keep.
+ */
+const RADIANT_SCHEMA = `
+-- The pet's worn Radiant items as a JSON array of sorted "<item id>:<intensity>" strings.
+ALTER TABLE users ADD COLUMN radiant TEXT NOT NULL DEFAULT '[]';
+`;
+
+/**
  * Ordered schema steps; step i brings the database to version i + 1. Append new steps and never edit
  * one that has been deployed. Step 1 is the original schema, written with IF NOT EXISTS so databases
  * created before versioning (which have its tables but no recorded version) pass through it unchanged.
@@ -363,7 +372,7 @@ ALTER TABLE users ADD COLUMN nameplate TEXT;
 const MIGRATIONS = [
   SCHEMA, SYNC_SCHEMA, MODERATION_SCHEMA, REPORTS_SCHEMA, USED_IDENTITY_TOKENS_SCHEMA, NAME_HOLDS_SCHEMA, GRANTS_SCHEMA,
   SUGGESTIONS_SCHEMA, SUGGESTION_APP_SCHEMA, CRASHES_SCHEMA, WEB_SIGN_IN_SCHEMA, DOWNLOAD_COUNTS_SCHEMA,
-  ENTITLEMENTS_SCHEMA, FRIEND_REQUESTS_SCHEMA, STUDY_LEVEL_SCHEMA, CREWS_SCHEMA,
+  ENTITLEMENTS_SCHEMA, FRIEND_REQUESTS_SCHEMA, STUDY_LEVEL_SCHEMA, CREWS_SCHEMA, RADIANT_SCHEMA,
 ];
 
 /** Runs the steps a database has not had yet, each in its own transaction with its version bump. */
@@ -402,6 +411,7 @@ interface UserRow extends Record<string, SqlStorageValue> {
   level: number;
   created_at: number;
   protocol: number;
+  radiant: string;
   study_level: number | null;
   nameplate: string | null;
 }
@@ -418,6 +428,7 @@ function rowToProfile(r: UserRow): Profile {
     accessories: JSON.parse(r.accessories) as string[],
     points: r.points,
     level: r.level,
+    radiant: JSON.parse(r.radiant ?? "[]") as string[],
   };
   // Only once the user's app shared them, so replies about everyone else keep their old shape.
   if (r.study_level !== null && r.study_level !== undefined) profile.studyLevel = r.study_level;
@@ -1087,11 +1098,12 @@ export class Hub extends DurableObject<Env> {
     const profile = applyProfilePatch(defaultProfile(code), patch);
     this.sql.exec(
       `INSERT INTO users (code, token_hash, name, pet_name, species, breed, colors, costume, accessories, points, level,
-         created_at, protocol, study_level, nameplate)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          created_at, protocol, study_level, nameplate, radiant)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       code, tokenHash, profile.name, profile.petName, profile.species, profile.breed,
       JSON.stringify(profile.colors), profile.costume, JSON.stringify(profile.accessories),
       profile.points, profile.level, now, protocol, profile.studyLevel ?? null, profile.nameplate ?? null,
+      JSON.stringify(profile.radiant),
     );
     return profile;
   }
@@ -1105,10 +1117,10 @@ export class Hub extends DurableObject<Env> {
     if (!sameProfile(next, caller.profile)) {
       this.sql.exec(
         `UPDATE users SET name = ?, pet_name = ?, species = ?, breed = ?, colors = ?, costume = ?,
-           accessories = ?, points = ?, level = ?, study_level = ?, nameplate = ? WHERE code = ?`,
+           accessories = ?, points = ?, level = ?, study_level = ?, nameplate = ?, radiant = ? WHERE code = ?`,
         next.name, next.petName, next.species, next.breed, JSON.stringify(next.colors), next.costume,
         JSON.stringify(next.accessories), next.points, next.level, next.studyLevel ?? null, next.nameplate ?? null,
-        caller.code,
+        JSON.stringify(next.radiant), caller.code,
       );
     }
     if (isRegister) return json({ ok: true, code: caller.code, profile: next });

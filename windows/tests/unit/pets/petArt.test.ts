@@ -57,7 +57,8 @@ describe("PetArt", () => {
     const folder = fileURLToPath(new URL(`../../../../${ART_FOLDER}`, import.meta.url));
     /* crew.json is the Study Crews icon set, in its own format (crew-icons.v1, read by crewIconArt.ts and tested with it). */
     const names = readdirSync(folder)
-      .filter((name) => name.endsWith(".json") && name !== "crew.json")
+      /* The Radiant effects live beside the art in their own formats (`radiantArt`). */
+      .filter((name) => name.endsWith(".json") && name !== "crew.json" && !name.startsWith("radiant"))
       .map((name) => name.slice(0, -".json".length))
       .sort();
     expect(names).toEqual(FAMILIES);

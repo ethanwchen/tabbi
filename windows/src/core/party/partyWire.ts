@@ -33,6 +33,7 @@ export const MAX_SYNC_BYTES = 64 * 1024;
 /* `studyLevel` and `nameplate` came with protocol 3: a server from before refuses them as unknown fields. */
 export const PROFILE_BODY_FIELDS = [
   "name", "petName", "species", "breed", "colors", "costume", "accessories", "points", "level", "studyLevel", "nameplate",
+  "radiant",
 ] as const;
 
 /** A profile write: every field optional; an absent one keeps the server's value (backend `ProfilePatch`). */
@@ -46,6 +47,8 @@ export interface ProfileBody {
   accessories?: string[];
   points?: number;
   level?: number;
+  /** Radiant effects, `<item id>:<bold|subtle>` (backend `parseRadiant`). */
+  radiant?: string[];
   /** The Study Level, 0 to 999 (protocol 3). */
   studyLevel?: number;
   /** A nameplate color id from `catalog.nameplates` (protocol 3). */
@@ -129,6 +132,8 @@ export interface WireProfile {
   points: number;
   level: number;
   badges?: string[];
+  /** Radiant effects (backend `parseRadiant`); servers from before Radiant leave it out, which `readProfile` reads as none. */
+  radiant: string[];
   /** Protocol 3, only when the user's app shared one. */
   studyLevel?: number;
   nameplate?: string;

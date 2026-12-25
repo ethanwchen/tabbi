@@ -228,10 +228,11 @@ describe("schema step 13", () => {
       sql.exec("ALTER TABLE users DROP COLUMN study_level");
       sql.exec("ALTER TABLE users DROP COLUMN nameplate");
       sql.exec("ALTER TABLE users DROP COLUMN protocol");
+      sql.exec("ALTER TABLE users DROP COLUMN radiant");
       sql.exec("UPDATE schema_version SET version = 12");
       sql.exec("INSERT INTO apple_accounts (apple_sub, code, refresh_token, created_at) VALUES ('s', 'CCCCCCCC', 'r', 0)");
       migrate(state.storage);
-      expect(sql.exec("SELECT version FROM schema_version").toArray()).toEqual([{ version: 16 }]);
+      expect(sql.exec("SELECT version FROM schema_version").toArray()).toEqual([{ version: 17 }]);
       expect(sql.exec("SELECT apple_sub, code FROM apple_accounts").toArray()).toEqual([{ apple_sub: "s", code: "CCCCCCCC" }]);
       expect(sql.exec("SELECT * FROM entitlements").toArray()).toEqual([]);
     });

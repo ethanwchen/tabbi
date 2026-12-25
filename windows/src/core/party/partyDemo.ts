@@ -52,6 +52,7 @@ function demoProfile(
     costume: update.costume ?? "none",
     accessories: update.accessories ?? [],
     badges,
+    radiant: update.radiant ?? [],
     ...(standing === undefined ? {} : { studyLevel: standing.level, nameplate: standing.nameplate }),
   });
 }
@@ -106,7 +107,12 @@ export function partyDemoState(now: Instant, timeZone: string): PartyState {
   });
   const priya = demoProfile("PR1YA6KD", "Priya", pet("Luna", "siamese", ["surgicalCap"], "scrubs"), [], { level: 64, nameplate: "aurora" });
   const leo = demoProfile("LE0J9WXC", "Leo", pet("Waffles", "corgi", ["frogHat"], "cozyHoodie"), [], { level: 3, nameplate: "plain" });
-  const jonah = demoProfile("J0NAH2PF", "Jonah", pet("Pepper", "blackCat", ["wizardHat"]));
+  /* Jonah's hat is Radiant, so the cards show a friend's effect. */
+  const jonah = demoProfile(
+    "J0NAH2PF",
+    "Jonah",
+    new PetProfile("Pepper", "blackCat", { accessories: ["wizardHat"], radiance: new Map([["accessory.wizardHat", "bold"]]) }),
+  );
   const noor = demoProfile("N4ZR7HVB", "Noor", pet("Pip", "scottishFold", ["chunkyHeadphones"]), [], { level: 22, nameplate: "honey" });
 
   const party: Party = {

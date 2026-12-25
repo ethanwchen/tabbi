@@ -26,6 +26,8 @@ private final class FakeFriendsServer: PartyTransport, @unchecked Sendable {
     /// Answers like a server from before protocol 3: the Study Level
     /// fields are an `unknown_field`, as for any body field it does not know.
     var protocol2 = false
+    /// Answers like a server from before Radiant: `radiant` is an `unknown_field`.
+    var beforeRadiant = false
     /// Answers like a server still on catalog version 4: release 7's ids
     /// are an `invalid_field`.
     var catalogVersion4 = false
@@ -54,6 +56,9 @@ private final class FakeFriendsServer: PartyTransport, @unchecked Sendable {
         }
         if let petName = fields?["petName"] as? String, heldPetNames.contains(petName) {
             return reply(#"{"ok":false,"error":"pet_name_not_allowed","message":"no"}"#, 400)
+        }
+        if beforeRadiant, let fields, fields["radiant"] != nil {
+            return reply(#"{"ok":false,"error":"unknown_field","message":"unknown field: radiant"}"#, 400)
         }
         if protocol2, let fields, fields["studyLevel"] != nil || fields["nameplate"] != nil {
             return reply(#"{"ok":false,"error":"unknown_field","message":"unknown field: studyLevel"}"#, 400)
@@ -273,6 +278,26 @@ final class PartyAccountTests: XCTestCase {
         XCTAssertNil(taken["studyLevel"])
         XCTAssertEqual(taken["costume"] as? String, "none")
         XCTAssertEqual(taken["accessories"] as? [String], ["glasses"])
+    }
+
+    /// A 1.0.6 server knows the Study Level but not Radiant: only the
+    /// Radiant items are left out, and friends there keep seeing the level.
+    func testAServerFromBeforeRadiantKeepsTheStudyLevel() async throws {
+        let token = FakeFriendsServer.token(12)
+        let fake = FakeFriendsServer(validTokens: [token])
+        fake.beforeRadiant = true
+        let store = InMemoryPartyCredentialStore([server: PartyCredentials(token: token, code: FakeFriendsServer.code(12))])
+        let account = PartyAccount(server: server, transport: fake, credentials: store)
+        let pet = PetProfile(name: "Nova", breed: .corgi, accessories: [.wizardHat], radiance: [.accessory(.wizardHat): .bold])
+
+        _ = try await account.connect(profile: PartyPetAppearance.update(for: pet)
+            .sharing(StudyStanding(level: StudyLevel(12), nameplate: .ember)))
+
+        XCTAssertEqual(fake.requests, ["PATCH /v1/me", "PATCH /v1/me"], "refused once, then sent without the Radiant items")
+        let taken = try XCTUnwrap(fake.takenBodies.last)
+        XCTAssertNil(taken["radiant"])
+        XCTAssertEqual(taken["studyLevel"] as? Int, 12)
+        XCTAssertEqual(taken["nameplate"] as? String, "ember")
     }
 
     /// A current server keeps the level, and the first try goes through.

@@ -23,6 +23,8 @@ class FakeFriendsServer {
   catalogVersion3 = false;
   /** Answers like a server from before protocol 3: the Study Level fields are an `unknown_field`. */
   protocol2 = false;
+  /** Answers like a server from before Radiant: `radiant` is an `unknown_field`. */
+  beforeRadiant = false;
   /** Answers like a server still on catalog version 4: release 7's ids are an `invalid_field`. */
   catalogVersion4 = false;
   readonly takenBodies: Record<string, unknown>[] = [];
@@ -63,6 +65,9 @@ class FakeFriendsServer {
     if (typeof fields?.name === "string" && this.heldNames.has(fields.name)) return reply('{"ok":false,"error":"name_not_allowed","message":"no"}', 400);
     if (typeof fields?.petName === "string" && this.heldPetNames.has(fields.petName)) {
       return reply('{"ok":false,"error":"pet_name_not_allowed","message":"no"}', 400);
+    }
+    if (this.beforeRadiant && fields !== undefined && "radiant" in fields) {
+      return reply('{"ok":false,"error":"unknown_field","message":"unknown field: radiant"}', 400);
     }
     if (this.protocol2 && fields !== undefined && ("studyLevel" in fields || "nameplate" in fields)) {
       return reply('{"ok":false,"error":"unknown_field","message":"unknown field: studyLevel"}', 400);
@@ -247,6 +252,20 @@ describe("PartyAccount", () => {
     expect(taken).not.toHaveProperty("studyLevel");
     expect(taken).not.toHaveProperty("nameplate");
     expect(taken?.petName).toBe("Mochi");
+  });
+
+  it("keeps the Study Level for a server from before Radiant", async () => {
+    const token = FakeFriendsServer.token(12);
+    const fake = new FakeFriendsServer([token]);
+    fake.beforeRadiant = true;
+    const store = new InMemoryPartyCredentialStore({ [server]: { token, code: FakeFriendsServer.code(12) } });
+    const pet = new PetProfile("Nova", "corgi", { accessories: ["wizardHat"], radiance: new Map([["accessory.wizardHat", "bold"]]) });
+    await account(fake, store).connect(sharingStanding(partyPetUpdate(pet), { level: 12, nameplate: "ember" }));
+    expect(fake.requests, "refused once, then sent without the Radiant items").toEqual(["PATCH /v1/me", "PATCH /v1/me"]);
+    const taken = fake.takenBodies[fake.takenBodies.length - 1];
+    expect(taken).not.toHaveProperty("radiant");
+    expect(taken?.studyLevel).toBe(12);
+    expect(taken?.nameplate).toBe("ember");
   });
 
   it("drops the Study Level first, then the mastery outfits, for an old server on catalog version 3", async () => {

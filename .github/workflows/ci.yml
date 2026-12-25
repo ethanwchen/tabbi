@@ -19,6 +19,8 @@ jobs:
     name: App (build, style, test)
     runs-on: macos-26
     timeout-minutes: 45
+    env:
+      SWIFT_TEST_FLAGS: -Xswiftc -warnings-as-errors -Xswiftc -O -Xswiftc -assert-config -Xswiftc Debug
     steps:
       - uses: actions/checkout@v5
 
@@ -58,13 +60,44 @@ jobs:
       - name: Script tests
         run: for test in scripts/tests/*.sh; do "$test"; done
 
-      # The tests are built with the same flags as the app, so the test step
-      # below reuses this build instead of compiling everything again.
+      # Optimized, because the pet tests check every pixel of every frame and
+      # take most of an hour without it. It is still a debug build: `DEBUG` is
+      # set and `-assert-config Debug` keeps every `assert`. The test step
+      # below uses the same flags, so it reuses this build instead of
+      # compiling everything again.
       - name: Build (warnings are errors)
-        run: swift build --build-tests -Xswiftc -warnings-as-errors
+        run: swift build --build-tests $SWIFT_TEST_FLAGS
 
       - name: Test
-        run: swift test --parallel -Xswiftc -warnings-as-errors
+        run: swift test --parallel $SWIFT_TEST_FLAGS
+
+      # The sandboxed edition compiles different code, so the build above does
+      # not cover it. Its own folder keeps the two from mixing.
+      - name: App Store build (warnings are errors)
+        env:
+          TABBI_APPSTORE: "1"
+        run: swift build --scratch-path .build-appstore -Xswiftc -warnings-as-errors
+
+  # Every Radiant effect and mix on all 19 breeds, in every animation. Too long
+  # for each push, so it runs by hand after a change to the effects, the pets or
+  # their items: gh workflow run ci.yml --ref <branch>
+  radiant:
+    name: Radiant (exhaustive)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-26
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Select the newest Xcode
+        run: |
+          xcode=$(find /Applications -maxdepth 1 -name 'Xcode_*.app' | grep -E '/Xcode_[0-9]+(\.[0-9]+)*\.app$' | sort -V | tail -n 1 || true)
+          if [[ -n "$xcode" ]]; then sudo xcode-select -s "$xcode"; fi
+
+      - name: Test
+        env:
+          TABBI_RADIANT_EXHAUSTIVE: "1"
+        run: swift test -c release --parallel --filter Radiant
 
   backend:
     name: Backend (typecheck, test)

@@ -365,7 +365,7 @@ describe("the Crews wire contract (shared/schemas/crews.v1.schema.json)", () => 
   });
 });
 
-describe("schema step 15 (with step 16 after it)", () => {
+describe("schema step 15 (with steps 16 and 17 after it)", () => {
   it("adds the Study Level columns to a database at version 14, keeps every user, and leaves their replies as before", async () => {
     const { runInDurableObject } = await import("cloudflare:test");
     const { migrate } = await import("../src/hub");
@@ -376,9 +376,10 @@ describe("schema step 15 (with step 16 after it)", () => {
       dropCrewsTables(sql);
       sql.exec("ALTER TABLE users DROP COLUMN study_level");
       sql.exec("ALTER TABLE users DROP COLUMN nameplate");
+      sql.exec("ALTER TABLE users DROP COLUMN radiant");
       sql.exec("UPDATE schema_version SET version = 14");
       migrate(state.storage);
-      expect(sql.exec("SELECT version FROM schema_version").toArray()).toEqual([{ version: 16 }]);
+      expect(sql.exec("SELECT version FROM schema_version").toArray()).toEqual([{ version: 17 }]);
       expect(sql.exec("SELECT study_level, nameplate FROM users WHERE code = ?", before.code).toArray())
         .toEqual([{ study_level: null, nameplate: null }]);
     });

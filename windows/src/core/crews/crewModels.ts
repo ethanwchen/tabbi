@@ -110,6 +110,8 @@ export function crewPetProfile(pet: CrewPet, name: string, code = "", badges: re
     points: 0,
     level: 1,
     badges,
+    /* Crew pages do not carry Radiant effects, so pets there wear the normal item. */
+    radiant: [],
   };
 }
 

@@ -79,15 +79,16 @@ final class PartyProtocolGoldenTests: XCTestCase {
             Set(try XCTUnwrap(JSONSerialization.jsonObject(with: PartyClient.makeEncoder().encode(value)) as? [String: Any]).keys)
         }
         let body = PartyProfileUpdate(name: "A", petName: "B", species: "cat", breed: "tabby", colors: [], costume: "none",
-                                      accessories: [], points: 1, level: 1, studyLevel: 12, nameplate: "honey")
+                                      accessories: [], points: 1, level: 1, radiant: [], studyLevel: 12, nameplate: "honey")
         XCTAssertEqual(properties("profileBody"), try keys(body))
         let beat = PartyHeartbeat(status: .studying, method: "pomodoro", phaseEndsAt: Date(), sessionMinutes: 1,
                                   todayMinutes: 1, streakDays: 1, day: "2026-10-15")
         XCTAssertEqual(properties("heartbeatBody"), try keys(beat))
         let required = Set(defs["profile"]?["required"] as? [String] ?? [])
-        // Optional in a profile: badges (lists only), and the Study Level
-        // fields, which apps before protocol 3 never send.
-        XCTAssertEqual(required.union(["badges", "studyLevel", "nameplate"]), properties("profile"))
+        // Optional in a profile: badges (lists only), the Radiant items, which
+        // older servers leave out, and the Study Level fields, which apps
+        // before protocol 3 never send.
+        XCTAssertEqual(required.union(["badges", "radiant", "studyLevel", "nameplate"]), properties("profile"))
     }
 
     /// Every request carries the protocol, so the server knows this app

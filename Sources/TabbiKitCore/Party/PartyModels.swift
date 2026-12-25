@@ -18,6 +18,10 @@ public struct PartyProfile: Codable, Hashable, Sendable {
     /// (`PartyBadge.founding`). Friends lists and party rosters carry them;
     /// other replies, and older servers, leave them out, which reads as none.
     public var badges: [String]
+    /// The Radiant effects the pet shows, `<item id>:<bold|subtle>` for each
+    /// upgraded item it wears (`PartyPetAppearance.radiant`). Older servers
+    /// and apps leave it out, which reads as none: the normal item.
+    public var radiant: [String]
     /// The Study Level (`StudyLevel`, from 0), sent by apps from 1.0.6 on
     /// through servers that keep it (protocol 3). Nil from an older app or
     /// server, which shows no level rather than a wrong one. Only ever drawn;
@@ -39,6 +43,7 @@ public struct PartyProfile: Codable, Hashable, Sendable {
         points: Int = 0,
         level: Int = 1,
         badges: [String] = [],
+        radiant: [String] = [],
         studyLevel: Int? = nil,
         nameplate: String? = nil
     ) {
@@ -53,13 +58,14 @@ public struct PartyProfile: Codable, Hashable, Sendable {
         self.points = points
         self.level = level
         self.badges = badges
+        self.radiant = radiant
         self.studyLevel = studyLevel
         self.nameplate = nameplate
     }
 
     private enum CodingKeys: String, CodingKey {
         case code, name, petName, species, breed, colors, costume, accessories, points, level, badges, studyLevel,
-             nameplate
+             nameplate, radiant
     }
 
     public init(from decoder: any Decoder) throws {
@@ -75,11 +81,31 @@ public struct PartyProfile: Codable, Hashable, Sendable {
         points = try container.decode(Int.self, forKey: .points)
         level = try container.decode(Int.self, forKey: .level)
         badges = try container.decodeIfPresent([String].self, forKey: .badges) ?? []
+        radiant = (try? container.decodeIfPresent([String].self, forKey: .radiant)) ?? nil ?? []
         // Read leniently: a value of the wrong type or out of range from a
         // newer or broken server is left out instead of failing the reply.
         studyLevel = (try? container.decodeIfPresent(Int.self, forKey: .studyLevel)).flatMap { $0 }
             .flatMap { (0...StudyLevel.maxShared).contains($0) ? $0 : nil }
         nameplate = (try? container.decodeIfPresent(String.self, forKey: .nameplate)).flatMap { $0 }
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(code, forKey: .code)
+        try container.encode(name, forKey: .name)
+        try container.encode(petName, forKey: .petName)
+        try container.encode(species, forKey: .species)
+        try container.encode(breed, forKey: .breed)
+        try container.encode(colors, forKey: .colors)
+        try container.encode(costume, forKey: .costume)
+        try container.encode(accessories, forKey: .accessories)
+        try container.encode(points, forKey: .points)
+        try container.encode(level, forKey: .level)
+        try container.encode(badges, forKey: .badges)
+        try container.encodeIfPresent(studyLevel, forKey: .studyLevel)
+        try container.encodeIfPresent(nameplate, forKey: .nameplate)
+        // Left out when empty, so profiles without Radiant items encode as before.
+        if !radiant.isEmpty { try container.encode(radiant, forKey: .radiant) }
     }
 
     /// The Study Level and nameplate to draw for this person, or nil when
@@ -117,6 +143,9 @@ public struct PartyProfileUpdate: Encodable, Hashable, Sendable {
     public var accessories: [String]?
     public var points: Int?
     public var level: Int?
+    /// The Radiant effects the pet shows (`PartyProfile.radiant`); nil keeps
+    /// the server's value. Older servers ignore it.
+    public var radiant: [String]?
     /// The Study Level and nameplate color id, protocol 3 (`StudyStanding`).
     /// A server from before refuses them, so `PartyAccount` sends the
     /// profile again without them (`withoutStudyLevel()`).
@@ -133,9 +162,11 @@ public struct PartyProfileUpdate: Encodable, Hashable, Sendable {
         accessories: [String]? = nil,
         points: Int? = nil,
         level: Int? = nil,
+        radiant: [String]? = nil,
         studyLevel: Int? = nil,
         nameplate: String? = nil
     ) {
+        self.radiant = radiant
         self.name = name
         self.petName = petName
         self.species = species

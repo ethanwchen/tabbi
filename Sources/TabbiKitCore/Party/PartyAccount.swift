@@ -65,6 +65,10 @@ public actor PartyAccount {
     /// again, so a refused name never takes Party offline; `refusedNames`
     /// says which, so the app can ask for another.
     ///
+    /// A server from before Radiant refuses `radiant` as unknown; the profile
+    /// is sent again without it first, so friends there still see the rest,
+    /// the Study Level included.
+    ///
     /// A server from before protocol 3 refuses the Study Level fields as
     /// unknown; the profile is then sent again without them
     /// (`PartyProfileUpdate.withoutStudyLevel()`), and friends there see the
@@ -87,6 +91,12 @@ public actor PartyAccount {
                 refusedNames = refused
                 return profile
             } catch let error as PartyError {
+                // The newest field goes first: a server from before Radiant
+                // refuses `radiant` alone and still keeps the Study Level.
+                if case .invalidRequest = error, update.radiant != nil {
+                    update.radiant = nil
+                    continue
+                }
                 // A server from before protocol 3 refuses the Study Level
                 // fields first; without them it takes the rest as before.
                 if case .invalidRequest = error, update.studyLevel != nil || update.nameplate != nil {

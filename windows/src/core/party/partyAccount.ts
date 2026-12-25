@@ -11,7 +11,7 @@ import {
   updateRemovingRefused,
   type PartyNameRefusal,
 } from "./partyModeration";
-import { olderCatalogFallback } from "./partyPetAppearance";
+import { withoutRadiant, olderCatalogFallback } from "./partyPetAppearance";
 import type { PartyTransport } from "./partyTransport";
 
 /*
@@ -96,6 +96,12 @@ export class PartyAccount {
         return synced;
       } catch (error) {
         if (!(error instanceof PartyError)) throw error;
+        // The newest field goes first: a server from before Radiant refuses
+        // `radiant` alone and still keeps the Study Level.
+        if (error.kind === "invalidRequest" && update.radiant !== undefined) {
+          update = withoutRadiant(update);
+          continue;
+        }
         // A server from before protocol 3 refuses the Study Level fields
         // first; without them it takes the rest as before.
         if (error.kind === "invalidRequest" && (update.studyLevel !== undefined || update.nameplate !== undefined)) {
