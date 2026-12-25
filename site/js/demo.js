@@ -8,7 +8,7 @@
 //
 // The page already holds the whole panel as HTML, open, with tabs that
 // switch through radio buttons, so it works as a showcase without this
-// file. This script closes it, opens it the way the app does and makes the
+// file. This script opens and closes it the way the app does and makes the
 // controls work. It runs no strings as code, builds markup only from the
 // page's own templates and talks to no server: the pet's frames, the
 // days' lists and the songs come from JSON data blocks.
@@ -16,7 +16,7 @@
 // the Mac (the no-script default); on Windows every element with a
 // data-windows-href or data-windows-text takes that value instead: the big
 // button, the note under it and the quiet link to the other platform. The
-// Mac App Store badge and the line comparing the two Mac editions carry
+// Mac App Store button and the line comparing the two Mac editions carry
 // data-windows-hidden and are hidden there.
 (() => {
   'use strict';
@@ -138,13 +138,16 @@
   const players = {};
   demo.querySelectorAll('[data-pet]').forEach((el) => { players[el.dataset.pet] = new PetPlayer(el); });
   const allPets = () => Object.values(players);
+  /** The pets that study along with the Timer: the one on its dial and the
+      one at the desk. */
+  const studies = (pet) => pet === players.dial || pet === players.desk;
 
   /** Starts the pets that just came into view: the notch opened or
       closed, a tab or Closet section switched, or the demo scrolled in. */
   function wakePets() {
     allPets().forEach((pet) => {
       if (pet.timer || !pet.visible()) return;
-      if (pet === players.dial && timer.run === 'running') pet.play('typing');
+      if (studies(pet) && timer.run === 'running') pet.play('typing');
       else pet.idle();
     });
   }
@@ -301,7 +304,7 @@
     timer.run = 'running';
     timer.endsAt = performance.now() + timer.left;
     renderControls();
-    players.dial.play('typing');
+    allPets().filter(studies).forEach((pet) => pet.play('typing'));
     announce(resuming ? `Resumed, ${clock(timer.left)} left.` : 'Focus round started: 20 seconds.');
     tick();
   }
@@ -311,7 +314,7 @@
     timer.left = Math.max(0, timer.endsAt - performance.now());
     timer.run = 'paused';
     renderControls();
-    players.dial.idle();
+    allPets().filter(studies).forEach((pet) => pet.idle());
     announce(`Paused with ${clock(timer.left)} left.`);
   }
 
@@ -322,7 +325,7 @@
     timer.announced = 0;
     render();
     renderControls();
-    players.dial.idle();
+    allPets().filter(studies).forEach((pet) => pet.idle());
   }
 
   function finish() {
@@ -504,14 +507,15 @@
   const feet = {};
   demo.querySelectorAll('[data-foot]').forEach((foot) => { feet[foot.dataset.foot] = { el: foot, rest: [...foot.childNodes] }; });
   let balance = Number(balanceText.textContent);
-  let worn = 'plain';
+  // The demo's look: the Cozy Hoodie and the Beanie.
+  let worn = 'cozy';
   let trying = null;
 
   /** Restarts a pet's clip in its new look. */
   function restyle(pet, look) {
     if (pet.el.dataset.look === look) return;
     pet.el.dataset.look = look;
-    if (pet === players.dial && timer.run === 'running') pet.play('typing');
+    if (studies(pet) && timer.run === 'running') pet.play('typing');
     else pet.idle();
   }
 
@@ -520,6 +524,7 @@
     restyle(closetPet, shown ? shown.dataset.look : 'plain');
     restyle(players.notch, worn);
     restyle(players.dial, worn);
+    restyle(players.desk, worn);
     restyle(players['party-me'], worn);
     if (trying) petSub.dataset.trying = '';
     else delete petSub.dataset.trying;
@@ -1177,8 +1182,9 @@
     // Restart the points' entrance even if the last cheer is still showing.
     void burst.offsetWidth;
     demo.dataset.cheer = '';
-    const pet = players.notch;
-    pet.play('celebrate', () => pet.play('celebrate', () => pet.idle()));
+    [players.notch, players.desk].forEach((pet) => {
+      pet.play('celebrate', () => pet.play('celebrate', () => pet.idle()));
+    });
     confetti(burst, 22);
     cheerTimer = window.setTimeout(() => {
       delete demo.dataset.cheer;
@@ -1212,7 +1218,11 @@
   renderAnki();
   render();
   renderControls();
-  setState('closed');
+  // The panel greets visitors open, exactly as the page drew it, so nothing
+  // moves while they read. Like the app it closes once the pointer has been
+  // in and left, on Escape or on a click elsewhere, and only then does the
+  // hint beside the closed notch show how to get it back.
+  setState('open');
   delete demo.dataset.tried;
   demo.dataset.live = '';
 })();

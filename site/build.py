@@ -55,10 +55,8 @@ def unobfuscate(html):
 # these say what they are for. Each card wears a pet from the app's own
 # sprites (the demo's atlases, already cached), the last one with a lock.
 FEATURES = [
-    ('focus', ['hoodie'], 'Focus that flows',
+    ('focus', ['cozy'], 'Focus that flows',
      'Pomodoro, 52/17 and deep focus timers with soft sounds. Press start, find your flow.'),
-    ('friends', ['maya', 'wizard'], 'Make focus a game',
-     'Every session earns points for your cat\'s next outfit. Keep your streak alive with friends.'),
     ('plan', ['scholar'], 'Your day at a glance',
      'Tasks, calendar and the Anki cards due today, right in your notch. See your whole day at a glance.'),
     ('private', ['plain'], 'Private by design',
@@ -87,6 +85,27 @@ LOCK = ('<svg class="feature-lock" viewBox="0 0 24 24" width="22" height="22" ar
         '<rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></g></svg>')
 
 
+# The two wide cards over the others. The outfit shelf shows parade.png's
+# seven pets and three Goals badges, the podium crests.png's three crew
+# crests, gold in the middle (both from _pixel_art.mjs).
+SHELF = ''.join(f'<span class="parade parade-{i}"></span>' for i in range(7))
+PODIUM = ''.join(f'<span class="step step-{place}"><span class="crest crest-{place}"></span></span>' for place in (2, 1, 3))
+WIDE_FEATURES = [
+    ('outfits', SHELF, 'Dress up your pet',
+     'Every focused minute earns points for outfits, and your badges and Study Level grow with the hours you put in.',
+     ''.join(f'<span class="badge badge-{i}"></span>' for i in (4, 5, 6))),
+    ('crews', PODIUM, 'Study with your friends',
+     'Focus side by side in a Party, or start a crew and see if you can make the top three this week.', ''),
+]
+
+
+def wide_card(key, art, title, line, badges):
+    trim = f'<span class="feature-badges" aria-hidden="true">{badges}</span>' if badges else ''
+    return (f'          <li class="feature-card feature-wide" data-feature="{key}">'
+            f'<span class="feature-stage" aria-hidden="true">{art}</span>'
+            f'<h3>{title}{trim}</h3><p>{line}</p></li>')
+
+
 def feature_card(key, looks, title, line):
     pets = ''.join(f'<span class="pet feature-pet" data-look="{look}"></span>' for look in looks)
     badge = LOCK if key == 'private' else ''
@@ -99,7 +118,7 @@ HOME = DEMO + f'''
       <section class="features" aria-labelledby="features-title">
         <h2 id="features-title" class="features-title">{PAW}<span>Why you'll love Tabbi</span></h2>
         <ul class="feature-row">
-''' + '\n'.join(feature_card(*feature) for feature in FEATURES) + f'''
+''' + '\n'.join([wide_card(*card) for card in WIDE_FEATURES] + [feature_card(*feature) for feature in FEATURES]) + f'''
         </ul>
         <p class="more">Got an idea for Tabbi? <a href="/suggest">Suggest a feature</a>.</p>
       </section>

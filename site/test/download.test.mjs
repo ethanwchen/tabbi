@@ -71,3 +71,11 @@ test('the home page offers both Mac editions, the App Store first, and hides it 
   assert.match(get, /<span>Mac App Store<\/span>/);
   assert.match(html, /<p class="editions" data-windows-hidden>/);
 });
+
+test('HEAD gets the same answer as GET on every redirect and invite page', async () => {
+  for (const route of ['appstore', 'download', 'add/[code]', 'crew/[code]', 'join/[code]']) {
+    const { onRequestGet, onRequestHead } = await import(`../functions/${route}.js`);
+    assert.equal(typeof onRequestHead, 'function', route);
+    assert.equal(onRequestHead, onRequestGet, route);
+  }
+});
